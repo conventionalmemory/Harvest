@@ -1,5 +1,8 @@
 name: Box diagnostics listener
 on:
+  schedule:
+    - cron: '0 10 * * *'
+    - cron: '35 11 * * *'
   workflow_dispatch:
     inputs:
       secs:
@@ -14,4 +17,4 @@ jobs:
       - run: pip install websockets
       - run: python3 harvest/diaglisten.py
         env:
-          MAXS: ${{ inputs.secs }}
+          MAXS: ${{ inputs.secs || '2700' }}
