@@ -6612,5 +6612,3000 @@
 "Scrubs My Own Personal Jesus full episode",
 "Scrubs christmas episode 2001"
 ]
+},
+{
+"k": "xsshirttaleschristmas1983_r",
+"kind": "sp",
+"t": "Shirt Tales Christmas",
+"y": 1983,
+"mins": 25,
+"must": "shirt tales.{0,20}christmas",
+"lo": 1050,
+"hi": 4049,
+"ia": [
+"title:(shirt tales christmas)",
+"\"Shirt Tales Christmas\""
+],
+"yt": [
+"Shirt Tales Christmas 1983",
+"Shirt Tales Christmas full special",
+"Shirt Tales Christmas 1983 broadcast",
+"Shirt Tales Christmas VHS",
+"Shirt Tales Christmas full"
+],
+"raw": 1
+},
+{
+"k": "xsalvinandthechipmunksmerrychristmasmrcarr_r",
+"kind": "sp",
+"t": "Alvin and the Chipmunks Merry Christmas Mr. Carroll",
+"y": 1983,
+"mins": 25,
+"must": "merry christmas,? mr\\.? carroll",
+"lo": 1050,
+"hi": 4049,
+"ia": [
+"title:(alvin and chipmunks merry christmas mr carroll)",
+"\"Alvin and the Chipmunks Merry Christmas Mr. Carroll\""
+],
+"yt": [
+"Alvin and the Chipmunks Merry Christmas Mr. Carroll 1983",
+"Alvin and the Chipmunks Merry Christmas Mr. Carroll full special",
+"Alvin and the Chipmunks Merry Christmas Mr. Carroll 1983 broadcast",
+"Alvin and the Chipmunks Merry Christmas Mr. Carroll VHS",
+"Alvin and the Chipmunks Merry Christmas Mr. Carroll full"
+],
+"raw": 1
+},
+{
+"k": "xscliffordschristmas2001_r",
+"kind": "sp",
+"t": "Clifford's Christmas",
+"y": 2001,
+"mins": 25,
+"must": "clifford.{0,20}christmas",
+"lo": 1050,
+"hi": 4049,
+"ia": [
+"title:(clifford christmas)",
+"\"Clifford's Christmas\""
+],
+"yt": [
+"Clifford's Christmas 2001",
+"Clifford's Christmas full special",
+"Clifford's Christmas 2001 broadcast",
+"Clifford's Christmas VHS",
+"Clifford's Christmas full"
+],
+"raw": 1
+},
+{
+"k": "xsgarthbrookschristmasspecial1992_r",
+"kind": "sp",
+"t": "Garth Brooks Christmas Special",
+"y": 1992,
+"mins": 50,
+"must": "garth.{0,30}christmas",
+"lo": 2100,
+"hi": 7499,
+"ia": [
+"title:(garth brooks christmas special)",
+"\"Garth Brooks Christmas Special\""
+],
+"yt": [
+"Garth Brooks Christmas Special 1992",
+"Garth Brooks Christmas Special full special",
+"Garth Brooks Christmas Special 1992 broadcast",
+"Garth Brooks Christmas Special VHS",
+"Garth Brooks Christmas Special full"
+],
+"raw": 1
+},
+{
+"k": "xschristmasevemidnightmass1990_r",
+"kind": "sp",
+"t": "Christmas Eve Midnight Mass",
+"y": 1990,
+"mins": 90,
+"must": "midnight mass.{0,30}(vatican|st\\.? peter|pope|john paul)|pope.{0,30}midnight mass|papal christmas",
+"lo": 3779,
+"hi": 13019,
+"ia": [
+"title:(christmas eve midnight mass)",
+"\"Christmas Eve Midnight Mass\""
+],
+"yt": [
+"Christmas Eve Midnight Mass 1990",
+"Christmas Eve Midnight Mass full special",
+"Christmas Eve Midnight Mass 1990 broadcast",
+"Christmas Eve Midnight Mass VHS",
+"Christmas Eve Midnight Mass full"
+],
+"raw": 1
+},
+{
+"k": "xsacountrychristmas1982_r",
+"kind": "sp",
+"t": "A Country Christmas",
+"y": 1982,
+"mins": 60,
+"must": "a country christmas",
+"lo": 2520,
+"hi": 8880,
+"ia": [
+"title:(country christmas)",
+"\"A Country Christmas\""
+],
+"yt": [
+"A Country Christmas 1982",
+"A Country Christmas full special",
+"A Country Christmas 1982 broadcast",
+"A Country Christmas VHS",
+"A Country Christmas full"
+],
+"raw": 1
+},
+{
+"k": "xsthestatlerbrotherschristmas1993_r",
+"kind": "sp",
+"t": "The Statler Brothers Christmas",
+"y": 1993,
+"mins": 50,
+"must": "statler brothers.{0,30}christmas",
+"lo": 2100,
+"hi": 7499,
+"ia": [
+"title:(statler brothers christmas)",
+"\"The Statler Brothers Christmas\""
+],
+"yt": [
+"The Statler Brothers Christmas 1993",
+"The Statler Brothers Christmas full special",
+"The Statler Brothers Christmas 1993 broadcast",
+"The Statler Brothers Christmas VHS",
+"The Statler Brothers Christmas full"
+],
+"raw": 1
+},
+{
+"k": "xmwerenoangels1955_r",
+"kind": "mv",
+"t": "We're No Angels",
+"y": 1955,
+"mins": 106,
+"must": "we'?re no angels",
+"lo": 5406,
+"hi": 9540,
+"ia": [
+"title:(we re no angels) AND mediatype:movies",
+"we re no angels 1955"
+],
+"yt": [
+"We're No Angels 1955 full movie",
+"We're No Angels full movie",
+"We're No Angels 1955 TV broadcast",
+"We're No Angels 1955",
+"We're No Angels full"
+],
+"raw": 1
+},
+{
+"k": "xmalliwantforchristmas1991_r",
+"kind": "mv",
+"t": "All I Want for Christmas",
+"y": 1991,
+"mins": 92,
+"must": "all i want for christmas.{0,10}1991|1991.{0,10}all i want for christmas",
+"lo": 4692,
+"hi": 8280,
+"ia": [
+"title:(all i want for christmas) AND mediatype:movies",
+"all i want for christmas 1991"
+],
+"yt": [
+"All I Want for Christmas 1991 full movie",
+"All I Want for Christmas full movie",
+"All I Want for Christmas 1991 TV broadcast",
+"All I Want for Christmas 1991",
+"All I Want for Christmas full"
+],
+"raw": 1
+},
+{
+"k": "xmtrappedinparadise1994_r",
+"kind": "mv",
+"t": "Trapped in Paradise",
+"y": 1994,
+"mins": 111,
+"must": "trapped in paradise",
+"lo": 5661,
+"hi": 9990,
+"ia": [
+"title:(trapped in paradise) AND mediatype:movies",
+"trapped in paradise 1994"
+],
+"yt": [
+"Trapped in Paradise 1994 full movie",
+"Trapped in Paradise full movie",
+"Trapped in Paradise 1994 TV broadcast",
+"Trapped in Paradise 1994",
+"Trapped in Paradise full"
+],
+"raw": 1
+},
+{
+"k": "xmtheref1994_r",
+"kind": "mv",
+"t": "The Ref",
+"y": 1994,
+"mins": 96,
+"must": "the ref.{0,10}1994",
+"lo": 4896,
+"hi": 8640,
+"ia": [
+"title:(ref) AND mediatype:movies",
+"ref 1994"
+],
+"yt": [
+"The Ref 1994 full movie",
+"The Ref full movie",
+"The Ref 1994 TV broadcast",
+"The Ref 1994",
+"The Ref full"
+],
+"raw": 1
+},
+{
+"k": "xmthepreacherswife1996_r",
+"kind": "mv",
+"t": "The Preacher's Wife",
+"y": 1996,
+"mins": 124,
+"must": "preacher'?s wife",
+"lo": 6324,
+"hi": 11160,
+"ia": [
+"title:(preacher wife) AND mediatype:movies",
+"preacher wife 1996"
+],
+"yt": [
+"The Preacher's Wife 1996 full movie",
+"The Preacher's Wife full movie",
+"The Preacher's Wife 1996 TV broadcast",
+"The Preacher's Wife 1996",
+"The Preacher's Wife full"
+],
+"raw": 1
+},
+{
+"k": "xmthefamilyman2000_r",
+"kind": "mv",
+"t": "The Family Man",
+"y": 2000,
+"mins": 125,
+"must": "the family man.{0,10}2000",
+"lo": 6375,
+"hi": 11250,
+"ia": [
+"title:(family man) AND mediatype:movies",
+"family man 2000"
+],
+"yt": [
+"The Family Man 2000 full movie",
+"The Family Man full movie",
+"The Family Man 2000 TV broadcast",
+"The Family Man 2000",
+"The Family Man full"
+],
+"raw": 1
+},
+{
+"k": "xmsantawho2000_r",
+"kind": "mv",
+"t": "Santa Who?",
+"y": 2000,
+"mins": 88,
+"must": "santa who",
+"lo": 4488,
+"hi": 7920,
+"ia": [
+"title:(santa who) AND mediatype:movies",
+"santa who 2000"
+],
+"yt": [
+"Santa Who? 2000 full movie",
+"Santa Who? full movie",
+"Santa Who? 2000 TV broadcast",
+"Santa Who? 2000",
+"Santa Who? full"
+],
+"raw": 1
+},
+{
+"k": "xmcallmeclaus2001_r",
+"kind": "mv",
+"t": "Call Me Claus",
+"y": 2001,
+"mins": 90,
+"must": "call me claus",
+"lo": 4590,
+"hi": 8100,
+"ia": [
+"title:(call me claus) AND mediatype:movies",
+"call me claus 2001"
+],
+"yt": [
+"Call Me Claus 2001 full movie",
+"Call Me Claus full movie",
+"Call Me Claus 2001 TV broadcast",
+"Call Me Claus 2001",
+"Call Me Claus full"
+],
+"raw": 1
+},
+{
+"k": "xecheerschristmascheers1987_r",
+"kind": "ep",
+"series": "Cheers",
+"t": "Christmas Cheers",
+"y": 1987,
+"mins": 25,
+"must": "christmas.{0,5}cheers",
+"fm": "christmas.{0,5}cheers|\\bs0?6 ?e0?11\\b|\\b6x0?11\\b",
+"sm": "cheers",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Cheers)",
+"title:(Cheers) AND title:(season)",
+"title:(Cheers) AND title:(complete)",
+"title:(cheers) AND title:(christmas cheers)",
+"cheers christmas cheers",
+"title:(cheers) AND title:(christmas)"
+],
+"yt": [
+"Cheers S06E11",
+"Cheers S06E11 Christmas Cheers",
+"Cheers Christmas Cheers",
+"Cheers Christmas Cheers full episode",
+"Cheers christmas episode 1987",
+"Cheers Christmas Cheers 1987",
+"Christmas Cheers Cheers"
+],
+"raw": 1
+},
+{
+"k": "xegrowingpainschristmas1985_r",
+"kind": "ep",
+"series": "Growing Pains",
+"t": "Christmas",
+"y": 1985,
+"mins": 25,
+"must": "growing pains.{0,40}(christmas|santa)",
+"fm": "growing pains.{0,40}(christmas|santa)",
+"sm": "growing.{0,5}pains",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Growing Pains)",
+"title:(Growing Pains) AND title:(season)",
+"title:(Growing Pains) AND title:(complete)",
+"title:(growing pains) AND title:(christmas)",
+"growing pains christmas"
+],
+"yt": [
+"Growing Pains Christmas",
+"Growing Pains Christmas full episode",
+"Growing Pains christmas episode 1985",
+"Growing Pains Christmas 1985",
+"Christmas Growing Pains"
+],
+"raw": 1
+},
+{
+"k": "xefullhouseourveryfirstchristmasshow1988_r",
+"kind": "ep",
+"series": "Full House",
+"t": "Our Very First Christmas Show",
+"y": 1988,
+"mins": 25,
+"must": "very first christmas show",
+"fm": "very first christmas show|\\bs0?2 ?e0?11\\b|\\b2x0?11\\b",
+"sm": "full.{0,5}house",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Full House)",
+"title:(Full House) AND title:(season)",
+"title:(Full House) AND title:(complete)",
+"title:(full house) AND title:(our very first christmas show)",
+"full house our very first christmas show",
+"title:(full house) AND title:(christmas)"
+],
+"yt": [
+"Full House S02E11",
+"Full House S02E11 Our Very First Christmas Show",
+"Full House Our Very First Christmas Show",
+"Full House Our Very First Christmas Show full episode",
+"Full House christmas episode 1988",
+"Full House Our Very First Christmas Show 1988",
+"Our Very First Christmas Show Full House"
+],
+"raw": 1
+},
+{
+"k": "xefullhousearrestyemerrygentlemen1992_r",
+"kind": "ep",
+"series": "Full House",
+"t": "Arrest Ye Merry Gentlemen",
+"y": 1992,
+"mins": 25,
+"must": "arrest ye merry",
+"fm": "arrest ye merry|\\bs0?6 ?e0?12\\b|\\b6x0?12\\b",
+"sm": "full.{0,5}house",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Full House)",
+"title:(Full House) AND title:(season)",
+"title:(Full House) AND title:(complete)",
+"title:(full house) AND title:(arrest ye merry gentlemen)",
+"full house arrest ye merry gentlemen",
+"title:(full house) AND title:(christmas)"
+],
+"yt": [
+"Full House S06E12",
+"Full House S06E12 Arrest Ye Merry Gentlemen",
+"Full House Arrest Ye Merry Gentlemen",
+"Full House Arrest Ye Merry Gentlemen full episode",
+"Full House christmas episode 1992",
+"Full House Arrest Ye Merry Gentlemen 1992",
+"Arrest Ye Merry Gentlemen Full House"
+],
+"raw": 1
+},
+{
+"k": "xeseinfeldthestrike1997_r",
+"kind": "ep",
+"series": "Seinfeld",
+"t": "The Strike",
+"y": 1997,
+"mins": 25,
+"must": "seinfeld.{0,40}strike|festivus",
+"fm": "seinfeld.{0,40}strike|festivus|\\bs0?9 ?e0?10\\b|\\b9x0?10\\b",
+"sm": "seinfeld",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Seinfeld)",
+"title:(Seinfeld) AND title:(season)",
+"title:(Seinfeld) AND title:(complete)",
+"title:(seinfeld) AND title:(strike)",
+"seinfeld strike",
+"title:(seinfeld) AND title:(christmas)"
+],
+"yt": [
+"Seinfeld S09E10",
+"Seinfeld S09E10 The Strike",
+"Seinfeld The Strike",
+"Seinfeld The Strike full episode",
+"Seinfeld christmas episode 1997",
+"Seinfeld The Strike 1997",
+"The Strike Seinfeld"
+],
+"raw": 1
+},
+{
+"k": "xefriendstheonewiththeholidayarmadillo2000_r",
+"kind": "ep",
+"series": "Friends",
+"t": "The One with the Holiday Armadillo",
+"y": 2000,
+"mins": 25,
+"must": "holiday armadillo",
+"fm": "holiday armadillo|\\bs0?7 ?e0?10\\b|\\b7x0?10\\b",
+"sm": "friends",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Friends)",
+"title:(Friends) AND title:(season)",
+"title:(Friends) AND title:(complete)",
+"title:(friends) AND title:(one with holiday armadillo)",
+"friends one with holiday armadillo",
+"title:(friends) AND title:(christmas)"
+],
+"yt": [
+"Friends S07E10",
+"Friends S07E10 The One with the Holiday Armadillo",
+"Friends The One with the Holiday Armadillo",
+"Friends The One with the Holiday Armadillo full episode",
+"Friends christmas episode 2000",
+"Friends The One with the Holiday Armadillo 2000",
+"The One with the Holiday Armadillo Friends"
+],
+"raw": 1
+},
+{
+"k": "xefriendstheonewiththeinappropriatesister1_r",
+"kind": "ep",
+"series": "Friends",
+"t": "The One with the Inappropriate Sister",
+"y": 1996,
+"mins": 25,
+"must": "inappropriate sister",
+"fm": "inappropriate sister|\\bs0?5 ?e0?10\\b|\\b5x0?10\\b",
+"sm": "friends",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Friends)",
+"title:(Friends) AND title:(season)",
+"title:(Friends) AND title:(complete)",
+"title:(friends) AND title:(one with inappropriate sister)",
+"friends one with inappropriate sister",
+"title:(friends) AND title:(christmas)"
+],
+"yt": [
+"Friends S05E10",
+"Friends S05E10 The One with the Inappropriate Sister",
+"Friends The One with the Inappropriate Sister",
+"Friends The One with the Inappropriate Sister full episode",
+"Friends christmas episode 1996",
+"Friends The One with the Inappropriate Sister 1996",
+"The One with the Inappropriate Sister Friends"
+],
+"raw": 1
+},
+{
+"k": "xefrasierfrasiergrinch1996_r",
+"kind": "ep",
+"series": "Frasier",
+"t": "Frasier Grinch",
+"y": 1996,
+"mins": 25,
+"must": "frasier grinch",
+"fm": "frasier grinch",
+"sm": "frasier",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Frasier)",
+"title:(Frasier) AND title:(season)",
+"title:(Frasier) AND title:(complete)",
+"title:(frasier) AND title:(frasier grinch)",
+"frasier frasier grinch",
+"title:(frasier) AND title:(christmas)"
+],
+"yt": [
+"Frasier Frasier Grinch",
+"Frasier Frasier Grinch full episode",
+"Frasier christmas episode 1996",
+"Frasier Frasier Grinch 1996",
+"Frasier Grinch Frasier"
+],
+"raw": 1
+},
+{
+"k": "xenightcourtsantagoesdowntown1984_r",
+"kind": "ep",
+"series": "Night Court",
+"t": "Santa Goes Downtown",
+"y": 1984,
+"mins": 25,
+"must": "santa goes downtown",
+"fm": "santa goes downtown",
+"sm": "night.{0,5}court",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Night Court)",
+"title:(Night Court) AND title:(season)",
+"title:(Night Court) AND title:(complete)",
+"title:(night court) AND title:(santa goes downtown)",
+"night court santa goes downtown",
+"title:(night court) AND title:(christmas)"
+],
+"yt": [
+"Night Court Santa Goes Downtown",
+"Night Court Santa Goes Downtown full episode",
+"Night Court christmas episode 1984",
+"Night Court Santa Goes Downtown 1984",
+"Santa Goes Downtown Night Court"
+],
+"raw": 1
+},
+{
+"k": "xethegoldengirlstwasthenightmarebeforechri_r",
+"kind": "ep",
+"series": "The Golden Girls",
+"t": "'Twas the Nightmare Before Christmas",
+"y": 1985,
+"mins": 25,
+"must": "nightmare before christmas.{0,20}golden|golden girls.{0,40}christmas",
+"fm": "nightmare before christmas.{0,20}golden|golden girls.{0,40}christmas|\\bs0?2 ?e0?12\\b|\\b2x0?12\\b",
+"sm": "golden.{0,5}girls",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(The Golden Girls)",
+"title:(The Golden Girls) AND title:(season)",
+"title:(The Golden Girls) AND title:(complete)",
+"title:(golden girls) AND title:(twas nightmare before christmas)",
+"golden girls twas nightmare before christmas",
+"title:(golden girls) AND title:(christmas)"
+],
+"yt": [
+"The Golden Girls S02E12",
+"The Golden Girls S02E12 'Twas the Nightmare Before Christmas",
+"The Golden Girls 'Twas the Nightmare Before Christmas",
+"The Golden Girls 'Twas the Nightmare Before Christmas full episode",
+"The Golden Girls christmas episode 1985",
+"The Golden Girls 'Twas the Nightmare Before Christmas 1985",
+"'Twas the Nightmare Before Christmas The Golden Girls"
+],
+"raw": 1
+},
+{
+"k": "xedesigningwomenillbehomeforchristmas1988_r",
+"kind": "ep",
+"series": "Designing Women",
+"t": "I'll Be Home for Christmas",
+"y": 1988,
+"mins": 25,
+"must": "designing women.{0,40}christmas",
+"fm": "designing women.{0,40}christmas|\\bs0?3 ?e0?10\\b|\\b3x0?10\\b",
+"sm": "designing.{0,5}women",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Designing Women)",
+"title:(Designing Women) AND title:(season)",
+"title:(Designing Women) AND title:(complete)",
+"title:(designing women) AND title:(i ll be home for christmas)",
+"designing women i ll be home for christmas",
+"title:(designing women) AND title:(christmas)"
+],
+"yt": [
+"Designing Women S03E10",
+"Designing Women S03E10 I'll Be Home for Christmas",
+"Designing Women I'll Be Home for Christmas",
+"Designing Women I'll Be Home for Christmas full episode",
+"Designing Women christmas episode 1988",
+"Designing Women I'll Be Home for Christmas 1988",
+"I'll Be Home for Christmas Designing Women"
+],
+"raw": 1
+},
+{
+"k": "xeperfectstrangerschristmas1988_r",
+"kind": "ep",
+"series": "Perfect Strangers",
+"t": "Christmas",
+"y": 1988,
+"mins": 25,
+"must": "perfect strangers.{0,40}christmas",
+"fm": "perfect strangers.{0,40}christmas",
+"sm": "perfect.{0,5}strangers",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Perfect Strangers)",
+"title:(Perfect Strangers) AND title:(season)",
+"title:(Perfect Strangers) AND title:(complete)",
+"title:(perfect strangers) AND title:(christmas)",
+"perfect strangers christmas"
+],
+"yt": [
+"Perfect Strangers Christmas",
+"Perfect Strangers Christmas full episode",
+"Perfect Strangers christmas episode 1988",
+"Perfect Strangers Christmas 1988",
+"Christmas Perfect Strangers"
+],
+"raw": 1
+},
+{
+"k": "xethecosbyshowchristmas1985_r",
+"kind": "ep",
+"series": "The Cosby Show",
+"t": "Christmas",
+"y": 1985,
+"mins": 25,
+"must": "cosby show.{0,40}christmas",
+"fm": "cosby show.{0,40}christmas",
+"sm": "cosby.{0,5}show",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(The Cosby Show)",
+"title:(The Cosby Show) AND title:(season)",
+"title:(The Cosby Show) AND title:(complete)",
+"title:(cosby show) AND title:(christmas)",
+"cosby show christmas"
+],
+"yt": [
+"The Cosby Show Christmas",
+"The Cosby Show Christmas full episode",
+"The Cosby Show christmas episode 1985",
+"The Cosby Show Christmas 1985",
+"Christmas The Cosby Show"
+],
+"raw": 1
+},
+{
+"k": "xeadifferentworldchristmas1990_r",
+"kind": "ep",
+"series": "A Different World",
+"t": "Christmas",
+"y": 1990,
+"mins": 25,
+"must": "different world.{0,40}christmas",
+"fm": "different world.{0,40}christmas",
+"sm": "different.{0,5}world",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(A Different World)",
+"title:(A Different World) AND title:(season)",
+"title:(A Different World) AND title:(complete)",
+"title:(different world) AND title:(christmas)",
+"different world christmas"
+],
+"yt": [
+"A Different World Christmas",
+"A Different World Christmas full episode",
+"A Different World christmas episode 1990",
+"A Different World Christmas 1990",
+"Christmas A Different World"
+],
+"raw": 1
+},
+{
+"k": "xeboymeetsworldsantaslittlehelper1993_r",
+"kind": "ep",
+"series": "Boy Meets World",
+"t": "Santa's Little Helper",
+"y": 1993,
+"mins": 25,
+"must": "boy meets world.{0,40}(christmas|santa)",
+"fm": "boy meets world.{0,40}(christmas|santa)|\\bs0?1 ?e0?10\\b|\\b1x0?10\\b",
+"sm": "boy.{0,5}meets.{0,5}world",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Boy Meets World)",
+"title:(Boy Meets World) AND title:(season)",
+"title:(Boy Meets World) AND title:(complete)",
+"title:(boy meets world) AND title:(santa little helper)",
+"boy meets world santa little helper",
+"title:(boy meets world) AND title:(christmas)"
+],
+"yt": [
+"Boy Meets World S01E10",
+"Boy Meets World S01E10 Santa's Little Helper",
+"Boy Meets World Santa's Little Helper",
+"Boy Meets World Santa's Little Helper full episode",
+"Boy Meets World christmas episode 1993",
+"Boy Meets World Santa's Little Helper 1993",
+"Santa's Little Helper Boy Meets World"
+],
+"raw": 1
+},
+{
+"k": "xesabrinatheteenagewitchchristmas1997_r",
+"kind": "ep",
+"series": "Sabrina the Teenage Witch",
+"t": "Christmas",
+"y": 1997,
+"mins": 25,
+"must": "sabrina.{0,40}(christmas|santa)",
+"fm": "sabrina.{0,40}(christmas|santa)",
+"sm": "sabrina.{0,5}teenage.{0,5}witch",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Sabrina the Teenage Witch)",
+"title:(Sabrina the Teenage Witch) AND title:(season)",
+"title:(Sabrina the Teenage Witch) AND title:(complete)",
+"title:(sabrina teenage witch) AND title:(christmas)",
+"sabrina teenage witch christmas"
+],
+"yt": [
+"Sabrina the Teenage Witch Christmas",
+"Sabrina the Teenage Witch Christmas full episode",
+"Sabrina the Teenage Witch christmas episode 1997",
+"Sabrina the Teenage Witch Christmas 1997",
+"Christmas Sabrina the Teenage Witch"
+],
+"raw": 1
+},
+{
+"k": "xethefreshprinceofbelairdeckthehalls1990_r",
+"kind": "ep",
+"series": "The Fresh Prince of Bel-Air",
+"t": "Deck the Halls",
+"y": 1990,
+"mins": 25,
+"must": "fresh prince.{0,40}(christmas|deck the halls)",
+"fm": "fresh prince.{0,40}(christmas|deck the halls)|\\bs0?1 ?e0?15\\b|\\b1x0?15\\b",
+"sm": "fresh.{0,5}prince.{0,5}of.{0,5}bel.{0,5}air",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(The Fresh Prince of Bel-Air)",
+"title:(The Fresh Prince of Bel-Air) AND title:(season)",
+"title:(The Fresh Prince of Bel-Air) AND title:(complete)",
+"title:(fresh prince of bel air) AND title:(deck halls)",
+"fresh prince of bel air deck halls",
+"title:(fresh prince of bel air) AND title:(christmas)"
+],
+"yt": [
+"The Fresh Prince of Bel-Air S01E15",
+"The Fresh Prince of Bel-Air S01E15 Deck the Halls",
+"The Fresh Prince of Bel-Air Deck the Halls",
+"The Fresh Prince of Bel-Air Deck the Halls full episode",
+"The Fresh Prince of Bel-Air christmas episode 1990",
+"The Fresh Prince of Bel-Air Deck the Halls 1990",
+"Deck the Halls The Fresh Prince of Bel-Air"
+],
+"raw": 1
+},
+{
+"k": "xemartinchristmas1993_r",
+"kind": "ep",
+"series": "Martin",
+"t": "Christmas",
+"y": 1993,
+"mins": 25,
+"must": "\\bmartin\\b.{0,40}christmas",
+"fm": "\\bmartin\\b.{0,40}christmas",
+"sm": "martin",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Martin)",
+"title:(Martin) AND title:(season)",
+"title:(Martin) AND title:(complete)",
+"title:(martin) AND title:(christmas)",
+"martin christmas"
+],
+"yt": [
+"Martin Christmas",
+"Martin Christmas full episode",
+"Martin christmas episode 1993",
+"Martin Christmas 1993",
+"Christmas Martin"
+],
+"raw": 1
+},
+{
+"k": "xethedrewcareyshowchristmas1996_r",
+"kind": "ep",
+"series": "The Drew Carey Show",
+"t": "Christmas",
+"y": 1996,
+"mins": 25,
+"must": "drew carey.{0,40}christmas",
+"fm": "drew carey.{0,40}christmas",
+"sm": "drew.{0,5}carey.{0,5}show",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(The Drew Carey Show)",
+"title:(The Drew Carey Show) AND title:(season)",
+"title:(The Drew Carey Show) AND title:(complete)",
+"title:(drew carey show) AND title:(christmas)",
+"drew carey show christmas"
+],
+"yt": [
+"The Drew Carey Show Christmas",
+"The Drew Carey Show Christmas full episode",
+"The Drew Carey Show christmas episode 1996",
+"The Drew Carey Show Christmas 1996",
+"Christmas The Drew Carey Show"
+],
+"raw": 1
+},
+{
+"k": "xe3rdrockfromthesunjollyoldstdick1997_r",
+"kind": "ep",
+"series": "3rd Rock from the Sun",
+"t": "Jolly Old St. Dick",
+"y": 1997,
+"mins": 25,
+"must": "jolly old st\\.? dick",
+"fm": "jolly old st\\.? dick|\\bs0?3 ?e0?10\\b|\\b3x0?10\\b",
+"sm": "3rd.{0,5}rock.{0,5}from.{0,5}sun",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(3rd Rock from the Sun)",
+"title:(3rd Rock from the Sun) AND title:(season)",
+"title:(3rd Rock from the Sun) AND title:(complete)",
+"title:(3rd rock from sun) AND title:(jolly old st dick)",
+"3rd rock from sun jolly old st dick",
+"title:(3rd rock from sun) AND title:(christmas)"
+],
+"yt": [
+"3rd Rock from the Sun S03E10",
+"3rd Rock from the Sun S03E10 Jolly Old St. Dick",
+"3rd Rock from the Sun Jolly Old St. Dick",
+"3rd Rock from the Sun Jolly Old St. Dick full episode",
+"3rd Rock from the Sun christmas episode 1997",
+"3rd Rock from the Sun Jolly Old St. Dick 1997",
+"Jolly Old St. Dick 3rd Rock from the Sun"
+],
+"raw": 1
+},
+{
+"k": "xethat70sshowanericformanchristmas1999_r",
+"kind": "ep",
+"series": "That '70s Show",
+"t": "An Eric Forman Christmas",
+"y": 1999,
+"mins": 25,
+"must": "eric forman christmas",
+"fm": "eric forman christmas|\\bs0?2 ?e0?12\\b|\\b2x0?12\\b",
+"sm": "that.{0,5}70s.{0,5}show",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(That '70s Show)",
+"title:(That '70s Show) AND title:(season)",
+"title:(That '70s Show) AND title:(complete)",
+"title:(that 70s show) AND title:(eric forman christmas)",
+"that 70s show eric forman christmas",
+"title:(that 70s show) AND title:(christmas)"
+],
+"yt": [
+"That '70s Show S02E12",
+"That '70s Show S02E12 An Eric Forman Christmas",
+"That '70s Show An Eric Forman Christmas",
+"That '70s Show An Eric Forman Christmas full episode",
+"That '70s Show christmas episode 1999",
+"That '70s Show An Eric Forman Christmas 1999",
+"An Eric Forman Christmas That '70s Show"
+],
+"raw": 1
+},
+{
+"k": "xemalcolminthemiddlechristmas2000_r",
+"kind": "ep",
+"series": "Malcolm in the Middle",
+"t": "Christmas",
+"y": 2000,
+"mins": 25,
+"must": "malcolm in the middle.{0,40}christmas",
+"fm": "malcolm in the middle.{0,40}christmas|\\bs0?3 ?e0?7\\b|\\b3x0?7\\b",
+"sm": "malcolm.{0,5}in.{0,5}middle",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Malcolm in the Middle)",
+"title:(Malcolm in the Middle) AND title:(season)",
+"title:(Malcolm in the Middle) AND title:(complete)",
+"title:(malcolm in middle) AND title:(christmas)",
+"malcolm in middle christmas"
+],
+"yt": [
+"Malcolm in the Middle S03E07",
+"Malcolm in the Middle S03E07 Christmas",
+"Malcolm in the Middle Christmas",
+"Malcolm in the Middle Christmas full episode",
+"Malcolm in the Middle christmas episode 2000",
+"Malcolm in the Middle Christmas 2000",
+"Christmas Malcolm in the Middle"
+],
+"raw": 1
+},
+{
+"k": "xethexfileshowtheghostsstolechristmas1998_r",
+"kind": "ep",
+"series": "The X-Files",
+"t": "How the Ghosts Stole Christmas",
+"y": 1998,
+"mins": 45,
+"must": "ghosts stole christmas",
+"fm": "ghosts stole christmas|\\bs0?6 ?e0?6\\b|\\b6x0?6\\b",
+"sm": "x.{0,5}files",
+"lo": 2025,
+"hi": 5400,
+"ia": [
+"title:(The X-Files)",
+"title:(The X-Files) AND title:(season)",
+"title:(The X-Files) AND title:(complete)",
+"title:(x files) AND title:(how ghosts stole christmas)",
+"x files how ghosts stole christmas",
+"title:(x files) AND title:(christmas)"
+],
+"yt": [
+"The X-Files S06E06",
+"The X-Files S06E06 How the Ghosts Stole Christmas",
+"The X-Files How the Ghosts Stole Christmas",
+"The X-Files How the Ghosts Stole Christmas full episode",
+"The X-Files christmas episode 1998",
+"The X-Files How the Ghosts Stole Christmas 1998",
+"How the Ghosts Stole Christmas The X-Files"
+],
+"raw": 1
+},
+{
+"k": "xesavedbythebellhomeforchristmas1990_r",
+"kind": "ep",
+"series": "Saved by the Bell",
+"t": "Home for Christmas",
+"y": 1990,
+"mins": 25,
+"must": "saved by the bell.{0,40}christmas",
+"fm": "saved by the bell.{0,40}christmas",
+"sm": "saved.{0,5}by.{0,5}bell",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Saved by the Bell)",
+"title:(Saved by the Bell) AND title:(season)",
+"title:(Saved by the Bell) AND title:(complete)",
+"title:(saved by bell) AND title:(home for christmas)",
+"saved by bell home for christmas",
+"title:(saved by bell) AND title:(christmas)"
+],
+"yt": [
+"Saved by the Bell Home for Christmas",
+"Saved by the Bell Home for Christmas full episode",
+"Saved by the Bell christmas episode 1990",
+"Saved by the Bell Home for Christmas 1990",
+"Home for Christmas Saved by the Bell"
+],
+"raw": 1
+},
+{
+"k": "xequantumleapalittlemiracle1990_r",
+"kind": "ep",
+"series": "Quantum Leap",
+"t": "A Little Miracle",
+"y": 1990,
+"mins": 50,
+"must": "quantum leap.{0,40}(christmas|little miracle)",
+"fm": "quantum leap.{0,40}(christmas|little miracle)",
+"sm": "quantum.{0,5}leap",
+"lo": 2250,
+"hi": 6000,
+"ia": [
+"title:(Quantum Leap)",
+"title:(Quantum Leap) AND title:(season)",
+"title:(Quantum Leap) AND title:(complete)",
+"title:(quantum leap) AND title:(little miracle)",
+"quantum leap little miracle",
+"title:(quantum leap) AND title:(christmas)"
+],
+"yt": [
+"Quantum Leap A Little Miracle",
+"Quantum Leap A Little Miracle full episode",
+"Quantum Leap christmas episode 1990",
+"Quantum Leap A Little Miracle 1990",
+"A Little Miracle Quantum Leap"
+],
+"raw": 1
+},
+{
+"k": "xemagnumpioperationsilentnight1984_r",
+"kind": "ep",
+"series": "Magnum, P.I.",
+"t": "Operation: Silent Night",
+"y": 1984,
+"mins": 50,
+"must": "operation:? silent night",
+"fm": "operation:? silent night",
+"sm": "magnum.{0,5}p.{0,5}i",
+"lo": 2250,
+"hi": 6000,
+"ia": [
+"title:(Magnum, P.I.)",
+"title:(Magnum, P.I.) AND title:(season)",
+"title:(Magnum, P.I.) AND title:(complete)",
+"title:(magnum p i) AND title:(operation silent night)",
+"magnum p i operation silent night",
+"title:(magnum p i) AND title:(christmas)"
+],
+"yt": [
+"Magnum, P.I. Operation: Silent Night",
+"Magnum, P.I. Operation: Silent Night full episode",
+"Magnum, P.I. christmas episode 1984",
+"Magnum, P.I. Operation: Silent Night 1984",
+"Operation: Silent Night Magnum, P.I."
+],
+"raw": 1
+},
+{
+"k": "xemashdearsis1978_r",
+"kind": "ep",
+"series": "M*A*S*H",
+"t": "Dear Sis",
+"y": 1978,
+"mins": 25,
+"must": "m\\*?a\\*?s\\*?h.{0,40}(dear sis|christmas)",
+"fm": "m\\*?a\\*?s\\*?h.{0,40}(dear sis|christmas)|\\bs0?7 ?e0?14\\b|\\b7x0?14\\b",
+"sm": "m.{0,5}h",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(M*A*S*H)",
+"title:(M*A*S*H) AND title:(season)",
+"title:(M*A*S*H) AND title:(complete)",
+"title:(m h) AND title:(dear sis)",
+"m h dear sis",
+"title:(m h) AND title:(christmas)"
+],
+"yt": [
+"M*A*S*H S07E14",
+"M*A*S*H S07E14 Dear Sis",
+"M*A*S*H Dear Sis",
+"M*A*S*H Dear Sis full episode",
+"M*A*S*H christmas episode 1978",
+"M*A*S*H Dear Sis 1978",
+"Dear Sis M*A*S*H"
+],
+"raw": 1
+},
+{
+"k": "xelaverneshirleyocomeallyebums1979_r",
+"kind": "ep",
+"series": "Laverne & Shirley",
+"t": "O Come All Ye Bums",
+"y": 1979,
+"mins": 25,
+"must": "come all ye bums",
+"fm": "come all ye bums",
+"sm": "laverne.{0,5}shirley",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Laverne & Shirley)",
+"title:(Laverne & Shirley) AND title:(season)",
+"title:(Laverne & Shirley) AND title:(complete)",
+"title:(laverne shirley) AND title:(o come all ye bums)",
+"laverne shirley o come all ye bums",
+"title:(laverne shirley) AND title:(christmas)"
+],
+"yt": [
+"Laverne & Shirley O Come All Ye Bums",
+"Laverne & Shirley O Come All Ye Bums full episode",
+"Laverne & Shirley christmas episode 1979",
+"Laverne & Shirley O Come All Ye Bums 1979",
+"O Come All Ye Bums Laverne & Shirley"
+],
+"raw": 1
+},
+{
+"k": "xeilovelucytheilovelucychristmasshow1956_r",
+"kind": "ep",
+"series": "I Love Lucy",
+"t": "The I Love Lucy Christmas Show",
+"y": 1956,
+"mins": 25,
+"must": "i love lucy.{0,40}christmas",
+"fm": "i love lucy.{0,40}christmas",
+"sm": "i.{0,5}love.{0,5}lucy",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(I Love Lucy)",
+"title:(I Love Lucy) AND title:(season)",
+"title:(I Love Lucy) AND title:(complete)",
+"title:(i love lucy) AND title:(i love lucy christmas show)",
+"i love lucy i love lucy christmas show",
+"title:(i love lucy) AND title:(christmas)"
+],
+"yt": [
+"I Love Lucy The I Love Lucy Christmas Show",
+"I Love Lucy The I Love Lucy Christmas Show full episode",
+"I Love Lucy christmas episode 1956",
+"I Love Lucy The I Love Lucy Christmas Show 1956",
+"The I Love Lucy Christmas Show I Love Lucy"
+],
+"raw": 1
+},
+{
+"k": "xethedickvandykeshowthealanbradyshowpresen_r",
+"kind": "ep",
+"series": "The Dick Van Dyke Show",
+"t": "The Alan Brady Show Presents",
+"y": 1963,
+"mins": 25,
+"must": "dick van dyke.{0,40}(christmas|alan brady show presents)",
+"fm": "dick van dyke.{0,40}(christmas|alan brady show presents)|\\bs0?3 ?e0?13\\b|\\b3x0?13\\b",
+"sm": "dick.{0,5}van.{0,5}dyke.{0,5}show",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(The Dick Van Dyke Show)",
+"title:(The Dick Van Dyke Show) AND title:(season)",
+"title:(The Dick Van Dyke Show) AND title:(complete)",
+"title:(dick van dyke show) AND title:(alan brady show presents)",
+"dick van dyke show alan brady show presents",
+"title:(dick van dyke show) AND title:(christmas)"
+],
+"yt": [
+"The Dick Van Dyke Show S03E13",
+"The Dick Van Dyke Show S03E13 The Alan Brady Show Presents",
+"The Dick Van Dyke Show The Alan Brady Show Presents",
+"The Dick Van Dyke Show The Alan Brady Show Presents full episode",
+"The Dick Van Dyke Show christmas episode 1963",
+"The Dick Van Dyke Show The Alan Brady Show Presents 1963",
+"The Alan Brady Show Presents The Dick Van Dyke Show"
+],
+"raw": 1
+},
+{
+"k": "xethebradybunchthevoiceofchristmas1969_r",
+"kind": "ep",
+"series": "The Brady Bunch",
+"t": "The Voice of Christmas",
+"y": 1969,
+"mins": 25,
+"must": "voice of christmas",
+"fm": "voice of christmas|\\bs0?1 ?e0?12\\b|\\b1x0?12\\b",
+"sm": "brady.{0,5}bunch",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(The Brady Bunch)",
+"title:(The Brady Bunch) AND title:(season)",
+"title:(The Brady Bunch) AND title:(complete)",
+"title:(brady bunch) AND title:(voice of christmas)",
+"brady bunch voice of christmas",
+"title:(brady bunch) AND title:(christmas)"
+],
+"yt": [
+"The Brady Bunch S01E12",
+"The Brady Bunch S01E12 The Voice of Christmas",
+"The Brady Bunch The Voice of Christmas",
+"The Brady Bunch The Voice of Christmas full episode",
+"The Brady Bunch christmas episode 1969",
+"The Brady Bunch The Voice of Christmas 1969",
+"The Voice of Christmas The Brady Bunch"
+],
+"raw": 1
+},
+{
+"k": "xebewitchedavisionofsugarplums1964_r",
+"kind": "ep",
+"series": "Bewitched",
+"t": "A Vision of Sugar Plums",
+"y": 1964,
+"mins": 25,
+"must": "vision of sugar plums",
+"fm": "vision of sugar plums|\\bs0?1 ?e0?15\\b|\\b1x0?15\\b",
+"sm": "bewitched",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Bewitched)",
+"title:(Bewitched) AND title:(season)",
+"title:(Bewitched) AND title:(complete)",
+"title:(bewitched) AND title:(vision of sugar plums)",
+"bewitched vision of sugar plums",
+"title:(bewitched) AND title:(christmas)"
+],
+"yt": [
+"Bewitched S01E15",
+"Bewitched S01E15 A Vision of Sugar Plums",
+"Bewitched A Vision of Sugar Plums",
+"Bewitched A Vision of Sugar Plums full episode",
+"Bewitched christmas episode 1964",
+"Bewitched A Vision of Sugar Plums 1964",
+"A Vision of Sugar Plums Bewitched"
+],
+"raw": 1
+},
+{
+"k": "xegreenacresanoldfashionedchristmas1966_r",
+"kind": "ep",
+"series": "Green Acres",
+"t": "An Old Fashioned Christmas",
+"y": 1966,
+"mins": 25,
+"must": "green acres.{0,40}christmas",
+"fm": "green acres.{0,40}christmas",
+"sm": "green.{0,5}acres",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Green Acres)",
+"title:(Green Acres) AND title:(season)",
+"title:(Green Acres) AND title:(complete)",
+"title:(green acres) AND title:(old fashioned christmas)",
+"green acres old fashioned christmas",
+"title:(green acres) AND title:(christmas)"
+],
+"yt": [
+"Green Acres S02E13",
+"Green Acres S02E13 An Old Fashioned Christmas",
+"Green Acres An Old Fashioned Christmas",
+"Green Acres An Old Fashioned Christmas full episode",
+"Green Acres christmas episode 1966",
+"Green Acres An Old Fashioned Christmas 1966",
+"An Old Fashioned Christmas Green Acres"
+],
+"raw": 1
+},
+{
+"k": "xegilligansislandbirdsgottaflyfishgottatal_r",
+"kind": "ep",
+"series": "Gilligan's Island",
+"t": "Birds Gotta Fly, Fish Gotta Talk",
+"y": 1964,
+"mins": 25,
+"must": "gilligan.{0,40}christmas",
+"fm": "gilligan.{0,40}christmas|\\bs0?1 ?e0?12\\b|\\b1x0?12\\b",
+"sm": "gilligan.{0,5}island",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Gilligan's Island)",
+"title:(Gilligan's Island) AND title:(season)",
+"title:(Gilligan's Island) AND title:(complete)",
+"title:(gilligan island) AND title:(birds gotta fly fish gotta talk)",
+"gilligan island birds gotta fly fish gotta talk",
+"title:(gilligan island) AND title:(christmas)"
+],
+"yt": [
+"Gilligan's Island S01E12",
+"Gilligan's Island S01E12 Birds Gotta Fly, Fish Gotta Talk",
+"Gilligan's Island Birds Gotta Fly, Fish Gotta Talk",
+"Gilligan's Island Birds Gotta Fly, Fish Gotta Talk full episode",
+"Gilligan's Island christmas episode 1964",
+"Gilligan's Island Birds Gotta Fly, Fish Gotta Talk 1964",
+"Birds Gotta Fly, Fish Gotta Talk Gilligan's Island"
+],
+"raw": 1
+},
+{
+"k": "xeleaveittobeaverbeaversprize1957_r",
+"kind": "ep",
+"series": "Leave It to Beaver",
+"t": "Beaver's Prize",
+"y": 1957,
+"mins": 25,
+"must": "leave it to beaver.{0,40}christmas",
+"fm": "leave it to beaver.{0,40}christmas",
+"sm": "leave.{0,5}it.{0,5}to.{0,5}beaver",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Leave It to Beaver)",
+"title:(Leave It to Beaver) AND title:(season)",
+"title:(Leave It to Beaver) AND title:(complete)",
+"title:(leave it to beaver) AND title:(beaver prize)",
+"leave it to beaver beaver prize",
+"title:(leave it to beaver) AND title:(christmas)"
+],
+"yt": [
+"Leave It to Beaver Beaver's Prize",
+"Leave It to Beaver Beaver's Prize full episode",
+"Leave It to Beaver christmas episode 1957",
+"Leave It to Beaver Beaver's Prize 1957",
+"Beaver's Prize Leave It to Beaver"
+],
+"raw": 1
+},
+{
+"k": "xethesimpsonsmargebenotproud1995_r",
+"kind": "ep",
+"series": "The Simpsons",
+"t": "Marge Be Not Proud",
+"y": 1995,
+"mins": 23,
+"must": "marge be not proud",
+"fm": "marge be not proud|\\bs0?7 ?e0?11\\b|\\b7x0?11\\b",
+"sm": "simpsons",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(The Simpsons)",
+"title:(The Simpsons) AND title:(season)",
+"title:(The Simpsons) AND title:(complete)",
+"title:(simpsons) AND title:(marge be not proud)",
+"simpsons marge be not proud",
+"title:(simpsons) AND title:(christmas)"
+],
+"yt": [
+"The Simpsons S07E11",
+"The Simpsons S07E11 Marge Be Not Proud",
+"The Simpsons Marge Be Not Proud",
+"The Simpsons Marge Be Not Proud full episode",
+"The Simpsons christmas episode 1995",
+"The Simpsons Marge Be Not Proud 1995",
+"Marge Be Not Proud The Simpsons"
+],
+"raw": 1
+},
+{
+"k": "xethesimpsonsmiracleonevergreenterrace1997_r",
+"kind": "ep",
+"series": "The Simpsons",
+"t": "Miracle on Evergreen Terrace",
+"y": 1997,
+"mins": 23,
+"must": "evergreen terrace",
+"fm": "evergreen terrace|\\bs0?9 ?e0?10\\b|\\b9x0?10\\b",
+"sm": "simpsons",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(The Simpsons)",
+"title:(The Simpsons) AND title:(season)",
+"title:(The Simpsons) AND title:(complete)",
+"title:(simpsons) AND title:(miracle on evergreen terrace)",
+"simpsons miracle on evergreen terrace",
+"title:(simpsons) AND title:(christmas)"
+],
+"yt": [
+"The Simpsons S09E10",
+"The Simpsons S09E10 Miracle on Evergreen Terrace",
+"The Simpsons Miracle on Evergreen Terrace",
+"The Simpsons Miracle on Evergreen Terrace full episode",
+"The Simpsons christmas episode 1997",
+"The Simpsons Miracle on Evergreen Terrace 1997",
+"Miracle on Evergreen Terrace The Simpsons"
+],
+"raw": 1
+},
+{
+"k": "xethesimpsonsgriftofthemagi1999_r",
+"kind": "ep",
+"series": "The Simpsons",
+"t": "Grift of the Magi",
+"y": 1999,
+"mins": 23,
+"must": "grift of the magi",
+"fm": "grift of the magi|\\bs0?11 ?e0?9\\b|\\b11x0?9\\b",
+"sm": "simpsons",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(The Simpsons)",
+"title:(The Simpsons) AND title:(season)",
+"title:(The Simpsons) AND title:(complete)",
+"title:(simpsons) AND title:(grift of magi)",
+"simpsons grift of magi",
+"title:(simpsons) AND title:(christmas)"
+],
+"yt": [
+"The Simpsons S11E09",
+"The Simpsons S11E09 Grift of the Magi",
+"The Simpsons Grift of the Magi",
+"The Simpsons Grift of the Magi full episode",
+"The Simpsons christmas episode 1999",
+"The Simpsons Grift of the Magi 1999",
+"Grift of the Magi The Simpsons"
+],
+"raw": 1
+},
+{
+"k": "xethesimpsonsskinnerssenseofsnow2000_r",
+"kind": "ep",
+"series": "The Simpsons",
+"t": "Skinner's Sense of Snow",
+"y": 2000,
+"mins": 23,
+"must": "skinner'?s sense of snow",
+"fm": "skinner'?s sense of snow|\\bs0?12 ?e0?8\\b|\\b12x0?8\\b",
+"sm": "simpsons",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(The Simpsons)",
+"title:(The Simpsons) AND title:(season)",
+"title:(The Simpsons) AND title:(complete)",
+"title:(simpsons) AND title:(skinner sense of snow)",
+"simpsons skinner sense of snow",
+"title:(simpsons) AND title:(christmas)"
+],
+"yt": [
+"The Simpsons S12E08",
+"The Simpsons S12E08 Skinner's Sense of Snow",
+"The Simpsons Skinner's Sense of Snow",
+"The Simpsons Skinner's Sense of Snow full episode",
+"The Simpsons christmas episode 2000",
+"The Simpsons Skinner's Sense of Snow 2000",
+"Skinner's Sense of Snow The Simpsons"
+],
+"raw": 1
+},
+{
+"k": "xethesimpsonssheoflittlefaith2001_r",
+"kind": "ep",
+"series": "The Simpsons",
+"t": "She of Little Faith",
+"y": 2001,
+"mins": 23,
+"must": "she of little faith",
+"fm": "she of little faith|\\bs0?13 ?e0?6\\b|\\b13x0?6\\b",
+"sm": "simpsons",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(The Simpsons)",
+"title:(The Simpsons) AND title:(season)",
+"title:(The Simpsons) AND title:(complete)",
+"title:(simpsons) AND title:(she of little faith)",
+"simpsons she of little faith",
+"title:(simpsons) AND title:(christmas)"
+],
+"yt": [
+"The Simpsons S13E06",
+"The Simpsons S13E06 She of Little Faith",
+"The Simpsons She of Little Faith",
+"The Simpsons She of Little Faith full episode",
+"The Simpsons christmas episode 2001",
+"The Simpsons She of Little Faith 2001",
+"She of Little Faith The Simpsons"
+],
+"raw": 1
+},
+{
+"k": "xethesimpsonstisthefifteenthseason2003_r",
+"kind": "ep",
+"series": "The Simpsons",
+"t": "'Tis the Fifteenth Season",
+"y": 2003,
+"mins": 23,
+"must": "fifteenth season",
+"fm": "fifteenth season|\\bs0?15 ?e0?7\\b|\\b15x0?7\\b",
+"sm": "simpsons",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(The Simpsons)",
+"title:(The Simpsons) AND title:(season)",
+"title:(The Simpsons) AND title:(complete)",
+"title:(simpsons) AND title:(tis fifteenth season)",
+"simpsons tis fifteenth season",
+"title:(simpsons) AND title:(christmas)"
+],
+"yt": [
+"The Simpsons S15E07",
+"The Simpsons S15E07 'Tis the Fifteenth Season",
+"The Simpsons 'Tis the Fifteenth Season",
+"The Simpsons 'Tis the Fifteenth Season full episode",
+"The Simpsons christmas episode 2003",
+"The Simpsons 'Tis the Fifteenth Season 2003",
+"'Tis the Fifteenth Season The Simpsons"
+],
+"raw": 1
+},
+{
+"k": "xesouthparkaverycrappychristmas2000_r",
+"kind": "ep",
+"series": "South Park",
+"t": "A Very Crappy Christmas",
+"y": 2000,
+"mins": 23,
+"must": "very crappy christmas",
+"fm": "very crappy christmas|\\bs0?4 ?e0?17\\b|\\b4x0?17\\b",
+"sm": "south.{0,5}park",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(South Park)",
+"title:(South Park) AND title:(season)",
+"title:(South Park) AND title:(complete)",
+"title:(south park) AND title:(very crappy christmas)",
+"south park very crappy christmas",
+"title:(south park) AND title:(christmas)"
+],
+"yt": [
+"South Park S04E17",
+"South Park S04E17 A Very Crappy Christmas",
+"South Park A Very Crappy Christmas",
+"South Park A Very Crappy Christmas full episode",
+"South Park christmas episode 2000",
+"South Park A Very Crappy Christmas 2000",
+"A Very Crappy Christmas South Park"
+],
+"raw": 1
+},
+{
+"k": "xesouthparkredsleighdown2002_r",
+"kind": "ep",
+"series": "South Park",
+"t": "Red Sleigh Down",
+"y": 2002,
+"mins": 23,
+"must": "red sleigh down",
+"fm": "red sleigh down|\\bs0?6 ?e0?17\\b|\\b6x0?17\\b",
+"sm": "south.{0,5}park",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(South Park)",
+"title:(South Park) AND title:(season)",
+"title:(South Park) AND title:(complete)",
+"title:(south park) AND title:(red sleigh down)",
+"south park red sleigh down",
+"title:(south park) AND title:(christmas)"
+],
+"yt": [
+"South Park S06E17",
+"South Park S06E17 Red Sleigh Down",
+"South Park Red Sleigh Down",
+"South Park Red Sleigh Down full episode",
+"South Park christmas episode 2002",
+"South Park Red Sleigh Down 2002",
+"Red Sleigh Down South Park"
+],
+"raw": 1
+},
+{
+"k": "xefuturamaxmasstory1999_r",
+"kind": "ep",
+"series": "Futurama",
+"t": "Xmas Story",
+"y": 1999,
+"mins": 23,
+"must": "futurama.{0,40}(xmas|christmas)",
+"fm": "futurama.{0,40}(xmas|christmas)|\\bs0?2 ?e0?4\\b|\\b2x0?4\\b",
+"sm": "futurama",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(Futurama)",
+"title:(Futurama) AND title:(season)",
+"title:(Futurama) AND title:(complete)",
+"title:(futurama) AND title:(xmas story)",
+"futurama xmas story",
+"title:(futurama) AND title:(christmas)"
+],
+"yt": [
+"Futurama S02E04",
+"Futurama S02E04 Xmas Story",
+"Futurama Xmas Story",
+"Futurama Xmas Story full episode",
+"Futurama christmas episode 1999",
+"Futurama Xmas Story 1999",
+"Xmas Story Futurama"
+],
+"raw": 1
+},
+{
+"k": "xefamilyguyaveryspecialfamilyguyfreakinchr_r",
+"kind": "ep",
+"series": "Family Guy",
+"t": "A Very Special Family Guy Freakin' Christmas",
+"y": 2001,
+"mins": 23,
+"must": "family guy freakin'? christmas",
+"fm": "family guy freakin'? christmas|\\bs0?3 ?e0?16\\b|\\b3x0?16\\b",
+"sm": "family.{0,5}guy",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(Family Guy)",
+"title:(Family Guy) AND title:(season)",
+"title:(Family Guy) AND title:(complete)",
+"title:(family guy) AND title:(very special family guy freakin christmas)",
+"family guy very special family guy freakin christmas",
+"title:(family guy) AND title:(christmas)"
+],
+"yt": [
+"Family Guy S03E16",
+"Family Guy S03E16 A Very Special Family Guy Freakin' Christmas",
+"Family Guy A Very Special Family Guy Freakin' Christmas",
+"Family Guy A Very Special Family Guy Freakin' Christmas full episode",
+"Family Guy christmas episode 2001",
+"Family Guy A Very Special Family Guy Freakin' Christmas 2001",
+"A Very Special Family Guy Freakin' Christmas Family Guy"
+],
+"raw": 1
+},
+{
+"k": "xekingofthehillprettyprettydresses1997_r",
+"kind": "ep",
+"series": "King of the Hill",
+"t": "Pretty, Pretty Dresses",
+"y": 1997,
+"mins": 23,
+"must": "pretty,? pretty dresses|king of the hill.{0,40}christmas",
+"fm": "pretty,? pretty dresses|king of the hill.{0,40}christmas|\\bs0?3 ?e0?9\\b|\\b3x0?9\\b",
+"sm": "king.{0,5}of.{0,5}hill",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(King of the Hill)",
+"title:(King of the Hill) AND title:(season)",
+"title:(King of the Hill) AND title:(complete)",
+"title:(king of hill) AND title:(pretty pretty dresses)",
+"king of hill pretty pretty dresses",
+"title:(king of hill) AND title:(christmas)"
+],
+"yt": [
+"King of the Hill S03E09",
+"King of the Hill S03E09 Pretty, Pretty Dresses",
+"King of the Hill Pretty, Pretty Dresses",
+"King of the Hill Pretty, Pretty Dresses full episode",
+"King of the Hill christmas episode 1997",
+"King of the Hill Pretty, Pretty Dresses 1997",
+"Pretty, Pretty Dresses King of the Hill"
+],
+"raw": 1
+},
+{
+"k": "xerockosmodernliferockosmodernchristmas199_r",
+"kind": "ep",
+"series": "Rocko's Modern Life",
+"t": "Rocko's Modern Christmas",
+"y": 1993,
+"mins": 23,
+"must": "rocko'?s modern christmas",
+"fm": "rocko'?s modern christmas",
+"sm": "rocko.{0,5}modern.{0,5}life",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(Rocko's Modern Life)",
+"title:(Rocko's Modern Life) AND title:(season)",
+"title:(Rocko's Modern Life) AND title:(complete)",
+"title:(rocko modern life) AND title:(rocko modern christmas)",
+"rocko modern life rocko modern christmas",
+"title:(rocko modern life) AND title:(christmas)"
+],
+"yt": [
+"Rocko's Modern Life Rocko's Modern Christmas",
+"Rocko's Modern Life Rocko's Modern Christmas full episode",
+"Rocko's Modern Life christmas episode 1993",
+"Rocko's Modern Life Rocko's Modern Christmas 1993",
+"Rocko's Modern Christmas Rocko's Modern Life"
+],
+"raw": 1
+},
+{
+"k": "xethefairlyoddparentschristmaseveryday2002_r",
+"kind": "ep",
+"series": "The Fairly OddParents",
+"t": "Christmas Every Day",
+"y": 2002,
+"mins": 23,
+"must": "fairly odd ?parents.{0,40}christmas",
+"fm": "fairly odd ?parents.{0,40}christmas",
+"sm": "fairly.{0,5}oddparents",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(The Fairly OddParents)",
+"title:(The Fairly OddParents) AND title:(season)",
+"title:(The Fairly OddParents) AND title:(complete)",
+"title:(fairly oddparents) AND title:(christmas every day)",
+"fairly oddparents christmas every day",
+"title:(fairly oddparents) AND title:(christmas)"
+],
+"yt": [
+"The Fairly OddParents Christmas Every Day",
+"The Fairly OddParents Christmas Every Day full episode",
+"The Fairly OddParents christmas episode 2002",
+"The Fairly OddParents Christmas Every Day 2002",
+"Christmas Every Day The Fairly OddParents"
+],
+"raw": 1
+},
+{
+"k": "xetheadventuresofjimmyneutronhollyjollyjim_r",
+"kind": "ep",
+"series": "The Adventures of Jimmy Neutron",
+"t": "Holly Jolly Jimmy",
+"y": 2003,
+"mins": 23,
+"must": "holly jolly jimmy",
+"fm": "holly jolly jimmy",
+"sm": "adventures.{0,5}of.{0,5}jimmy.{0,5}neutron",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(The Adventures of Jimmy Neutron)",
+"title:(The Adventures of Jimmy Neutron) AND title:(season)",
+"title:(The Adventures of Jimmy Neutron) AND title:(complete)",
+"title:(adventures of jimmy neutron) AND title:(holly jolly jimmy)",
+"adventures of jimmy neutron holly jolly jimmy",
+"title:(adventures of jimmy neutron) AND title:(christmas)"
+],
+"yt": [
+"The Adventures of Jimmy Neutron Holly Jolly Jimmy",
+"The Adventures of Jimmy Neutron Holly Jolly Jimmy full episode",
+"The Adventures of Jimmy Neutron christmas episode 2003",
+"The Adventures of Jimmy Neutron Holly Jolly Jimmy 2003",
+"Holly Jolly Jimmy The Adventures of Jimmy Neutron"
+],
+"raw": 1
+},
+{
+"k": "xedexterslaboratorydextervssantasclaws2003_r",
+"kind": "ep",
+"series": "Dexter's Laboratory",
+"t": "Dexter vs. Santa's Claws",
+"y": 2003,
+"mins": 23,
+"must": "santa'?s claws",
+"fm": "santa'?s claws",
+"sm": "dexter.{0,5}laboratory",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(Dexter's Laboratory)",
+"title:(Dexter's Laboratory) AND title:(season)",
+"title:(Dexter's Laboratory) AND title:(complete)",
+"title:(dexter laboratory) AND title:(dexter vs santa claws)",
+"dexter laboratory dexter vs santa claws",
+"title:(dexter laboratory) AND title:(christmas)"
+],
+"yt": [
+"Dexter's Laboratory Dexter vs. Santa's Claws",
+"Dexter's Laboratory Dexter vs. Santa's Claws full episode",
+"Dexter's Laboratory christmas episode 2003",
+"Dexter's Laboratory Dexter vs. Santa's Claws 2003",
+"Dexter vs. Santa's Claws Dexter's Laboratory"
+],
+"raw": 1
+},
+{
+"k": "xethepowerpuffgirlstwasthefightbeforechris_r",
+"kind": "ep",
+"series": "The Powerpuff Girls",
+"t": "'Twas the Fight Before Christmas",
+"y": 2003,
+"mins": 23,
+"must": "fight before christmas",
+"fm": "fight before christmas",
+"sm": "powerpuff.{0,5}girls",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(The Powerpuff Girls)",
+"title:(The Powerpuff Girls) AND title:(season)",
+"title:(The Powerpuff Girls) AND title:(complete)",
+"title:(powerpuff girls) AND title:(twas fight before christmas)",
+"powerpuff girls twas fight before christmas",
+"title:(powerpuff girls) AND title:(christmas)"
+],
+"yt": [
+"The Powerpuff Girls 'Twas the Fight Before Christmas",
+"The Powerpuff Girls 'Twas the Fight Before Christmas full episode",
+"The Powerpuff Girls christmas episode 2003",
+"The Powerpuff Girls 'Twas the Fight Before Christmas 2003",
+"'Twas the Fight Before Christmas The Powerpuff Girls"
+],
+"raw": 1
+},
+{
+"k": "xetalespinjollymollychristmas1990_r",
+"kind": "ep",
+"series": "TaleSpin",
+"t": "Jolly Molly Christmas",
+"y": 1990,
+"mins": 23,
+"must": "jolly molly christmas",
+"fm": "jolly molly christmas",
+"sm": "talespin",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(TaleSpin)",
+"title:(TaleSpin) AND title:(season)",
+"title:(TaleSpin) AND title:(complete)",
+"title:(talespin) AND title:(jolly molly christmas)",
+"talespin jolly molly christmas",
+"title:(talespin) AND title:(christmas)"
+],
+"yt": [
+"TaleSpin Jolly Molly Christmas",
+"TaleSpin Jolly Molly Christmas full episode",
+"TaleSpin christmas episode 1990",
+"TaleSpin Jolly Molly Christmas 1990",
+"Jolly Molly Christmas TaleSpin"
+],
+"raw": 1
+},
+{
+"k": "xeanimaniacstwasthedaybeforechristmas1993_r",
+"kind": "ep",
+"series": "Animaniacs",
+"t": "'Twas the Day Before Christmas",
+"y": 1993,
+"mins": 23,
+"must": "animaniacs.{0,40}(christmas|jingle)|twas the day before christmas",
+"fm": "animaniacs.{0,40}(christmas|jingle)|twas the day before christmas",
+"sm": "animaniacs",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(Animaniacs)",
+"title:(Animaniacs) AND title:(season)",
+"title:(Animaniacs) AND title:(complete)",
+"title:(animaniacs) AND title:(twas day before christmas)",
+"animaniacs twas day before christmas",
+"title:(animaniacs) AND title:(christmas)"
+],
+"yt": [
+"Animaniacs 'Twas the Day Before Christmas",
+"Animaniacs 'Twas the Day Before Christmas full episode",
+"Animaniacs christmas episode 1993",
+"Animaniacs 'Twas the Day Before Christmas 1993",
+"'Twas the Day Before Christmas Animaniacs"
+],
+"raw": 1
+},
+{
+"k": "xepinkyandthebrainapinkyandthebrainchristm_r",
+"kind": "ep",
+"series": "Pinky and the Brain",
+"t": "A Pinky and the Brain Christmas",
+"y": 1995,
+"mins": 23,
+"must": "pinky (and|&) the brain christmas",
+"fm": "pinky (and|&) the brain christmas",
+"sm": "pinky.{0,5}and.{0,5}brain",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(Pinky and the Brain)",
+"title:(Pinky and the Brain) AND title:(season)",
+"title:(Pinky and the Brain) AND title:(complete)",
+"title:(pinky and brain) AND title:(pinky and brain christmas)",
+"pinky and brain pinky and brain christmas",
+"title:(pinky and brain) AND title:(christmas)"
+],
+"yt": [
+"Pinky and the Brain A Pinky and the Brain Christmas",
+"Pinky and the Brain A Pinky and the Brain Christmas full episode",
+"Pinky and the Brain christmas episode 1995",
+"Pinky and the Brain A Pinky and the Brain Christmas 1995",
+"A Pinky and the Brain Christmas Pinky and the Brain"
+],
+"raw": 1
+},
+{
+"k": "xexmenhaveyourselfamorlocklittlexmas1994_r",
+"kind": "ep",
+"series": "X-Men",
+"t": "Have Yourself a Morlock Little X-Mas",
+"y": 1994,
+"mins": 23,
+"must": "morlock little x-?mas",
+"fm": "morlock little x-?mas",
+"sm": "x.{0,5}men",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(X-Men)",
+"title:(X-Men) AND title:(season)",
+"title:(X-Men) AND title:(complete)",
+"title:(x men) AND title:(have yourself morlock little x mas)",
+"x men have yourself morlock little x mas",
+"title:(x men) AND title:(christmas)"
+],
+"yt": [
+"X-Men Have Yourself a Morlock Little X-Mas",
+"X-Men Have Yourself a Morlock Little X-Mas full episode",
+"X-Men christmas episode 1994",
+"X-Men Have Yourself a Morlock Little X-Mas 1994",
+"Have Yourself a Morlock Little X-Mas X-Men"
+],
+"raw": 1
+},
+{
+"k": "xemuppetbabiesmuppetbabieschristmas1985_r",
+"kind": "ep",
+"series": "Muppet Babies",
+"t": "Muppet Babies Christmas",
+"y": 1985,
+"mins": 23,
+"must": "muppet babies.{0,40}(christmas|holiday)",
+"fm": "muppet babies.{0,40}(christmas|holiday)",
+"sm": "muppet.{0,5}babies",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(Muppet Babies)",
+"title:(Muppet Babies) AND title:(season)",
+"title:(Muppet Babies) AND title:(complete)",
+"title:(muppet babies) AND title:(muppet babies christmas)",
+"muppet babies muppet babies christmas",
+"title:(muppet babies) AND title:(christmas)"
+],
+"yt": [
+"Muppet Babies Muppet Babies Christmas",
+"Muppet Babies Muppet Babies Christmas full episode",
+"Muppet Babies christmas episode 1985",
+"Muppet Babies Muppet Babies Christmas 1985",
+"Muppet Babies Christmas Muppet Babies"
+],
+"raw": 1
+},
+{
+"k": "xebobbysworldbobbyschristmas1991_r",
+"kind": "ep",
+"series": "Bobby's World",
+"t": "Bobby's Christmas",
+"y": 1991,
+"mins": 23,
+"must": "bobby'?s world.{0,40}christmas",
+"fm": "bobby'?s world.{0,40}christmas",
+"sm": "bobby.{0,5}world",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(Bobby's World)",
+"title:(Bobby's World) AND title:(season)",
+"title:(Bobby's World) AND title:(complete)",
+"title:(bobby world) AND title:(bobby christmas)",
+"bobby world bobby christmas",
+"title:(bobby world) AND title:(christmas)"
+],
+"yt": [
+"Bobby's World Bobby's Christmas",
+"Bobby's World Bobby's Christmas full episode",
+"Bobby's World christmas episode 1991",
+"Bobby's World Bobby's Christmas 1991",
+"Bobby's Christmas Bobby's World"
+],
+"raw": 1
+},
+{
+"k": "xetheangrybeaverschristmas1997_r",
+"kind": "ep",
+"series": "The Angry Beavers",
+"t": "Christmas",
+"y": 1997,
+"mins": 23,
+"must": "angry beavers.{0,40}christmas",
+"fm": "angry beavers.{0,40}christmas",
+"sm": "angry.{0,5}beavers",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(The Angry Beavers)",
+"title:(The Angry Beavers) AND title:(season)",
+"title:(The Angry Beavers) AND title:(complete)",
+"title:(angry beavers) AND title:(christmas)",
+"angry beavers christmas"
+],
+"yt": [
+"The Angry Beavers Christmas",
+"The Angry Beavers Christmas full episode",
+"The Angry Beavers christmas episode 1997",
+"The Angry Beavers Christmas 1997",
+"Christmas The Angry Beavers"
+],
+"raw": 1
+},
+{
+"k": "xecatdogchristmas1998_r",
+"kind": "ep",
+"series": "CatDog",
+"t": "Christmas",
+"y": 1998,
+"mins": 23,
+"must": "catdog.{0,40}christmas",
+"fm": "catdog.{0,40}christmas",
+"sm": "catdog",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(CatDog)",
+"title:(CatDog) AND title:(season)",
+"title:(CatDog) AND title:(complete)",
+"title:(catdog) AND title:(christmas)",
+"catdog christmas"
+],
+"yt": [
+"CatDog Christmas",
+"CatDog Christmas full episode",
+"CatDog christmas episode 1998",
+"CatDog Christmas 1998",
+"Christmas CatDog"
+],
+"raw": 1
+},
+{
+"k": "xeaaahhrealmonsterschristmas1995_r",
+"kind": "ep",
+"series": "Aaahh!!! Real Monsters",
+"t": "Christmas",
+"y": 1995,
+"mins": 23,
+"must": "real monsters.{0,40}christmas",
+"fm": "real monsters.{0,40}christmas",
+"sm": "aaahh.{0,5}real.{0,5}monsters",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(Aaahh!!! Real Monsters)",
+"title:(Aaahh!!! Real Monsters) AND title:(season)",
+"title:(Aaahh!!! Real Monsters) AND title:(complete)",
+"title:(aaahh real monsters) AND title:(christmas)",
+"aaahh real monsters christmas"
+],
+"yt": [
+"Aaahh!!! Real Monsters Christmas",
+"Aaahh!!! Real Monsters Christmas full episode",
+"Aaahh!!! Real Monsters christmas episode 1995",
+"Aaahh!!! Real Monsters Christmas 1995",
+"Christmas Aaahh!!! Real Monsters"
+],
+"raw": 1
+},
+{
+"k": "xeheyarnoldarnoldschristmas1996_r",
+"kind": "ep",
+"series": "Hey Arnold!",
+"t": "Arnold's Christmas",
+"y": 1996,
+"mins": 23,
+"must": "arnold'?s christmas",
+"fm": "arnold'?s christmas",
+"sm": "hey.{0,5}arnold",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(Hey Arnold!)",
+"title:(Hey Arnold!) AND title:(season)",
+"title:(Hey Arnold!) AND title:(complete)",
+"title:(hey arnold) AND title:(arnold christmas)",
+"hey arnold arnold christmas",
+"title:(hey arnold) AND title:(christmas)"
+],
+"yt": [
+"Hey Arnold! Arnold's Christmas",
+"Hey Arnold! Arnold's Christmas full episode",
+"Hey Arnold! christmas episode 1996",
+"Hey Arnold! Arnold's Christmas 1996",
+"Arnold's Christmas Hey Arnold!"
+],
+"raw": 1
+},
+{
+"k": "xeducktaleschristmas1987_r",
+"kind": "ep",
+"series": "DuckTales",
+"t": "Christmas",
+"y": 1987,
+"mins": 23,
+"must": "ducktales.{0,40}christmas",
+"fm": "ducktales.{0,40}christmas",
+"sm": "ducktales",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(DuckTales)",
+"title:(DuckTales) AND title:(season)",
+"title:(DuckTales) AND title:(complete)",
+"title:(ducktales) AND title:(christmas)",
+"ducktales christmas"
+],
+"yt": [
+"DuckTales Christmas",
+"DuckTales Christmas full episode",
+"DuckTales christmas episode 1987",
+"DuckTales Christmas 1987",
+"Christmas DuckTales"
+],
+"raw": 1
+},
+{
+"k": "xechipndalerescuerangerschristmas1989_r",
+"kind": "ep",
+"series": "Chip 'n Dale Rescue Rangers",
+"t": "Christmas",
+"y": 1989,
+"mins": 23,
+"must": "rescue rangers.{0,40}christmas",
+"fm": "rescue rangers.{0,40}christmas",
+"sm": "chip.{0,5}n.{0,5}dale.{0,5}rescue.{0,5}rangers",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(Chip 'n Dale Rescue Rangers)",
+"title:(Chip 'n Dale Rescue Rangers) AND title:(season)",
+"title:(Chip 'n Dale Rescue Rangers) AND title:(complete)",
+"title:(chip n dale rescue rangers) AND title:(christmas)",
+"chip n dale rescue rangers christmas"
+],
+"yt": [
+"Chip 'n Dale Rescue Rangers Christmas",
+"Chip 'n Dale Rescue Rangers Christmas full episode",
+"Chip 'n Dale Rescue Rangers christmas episode 1989",
+"Chip 'n Dale Rescue Rangers Christmas 1989",
+"Christmas Chip 'n Dale Rescue Rangers"
+],
+"raw": 1
+},
+{
+"k": "xegarfieldandfriendschristmas1988_r",
+"kind": "ep",
+"series": "Garfield and Friends",
+"t": "Christmas",
+"y": 1988,
+"mins": 23,
+"must": "garfield and friends.{0,40}christmas",
+"fm": "garfield and friends.{0,40}christmas",
+"sm": "garfield.{0,5}and.{0,5}friends",
+"lo": 1035,
+"hi": 2760,
+"ia": [
+"title:(Garfield and Friends)",
+"title:(Garfield and Friends) AND title:(season)",
+"title:(Garfield and Friends) AND title:(complete)",
+"title:(garfield and friends) AND title:(christmas)",
+"garfield and friends christmas"
+],
+"yt": [
+"Garfield and Friends Christmas",
+"Garfield and Friends Christmas full episode",
+"Garfield and Friends christmas episode 1988",
+"Garfield and Friends Christmas 1988",
+"Christmas Garfield and Friends"
+],
+"raw": 1
+},
+{
+"k": "xesistersisterchristmas1994_r",
+"kind": "ep",
+"series": "Sister, Sister",
+"t": "Christmas",
+"y": 1994,
+"mins": 25,
+"must": "sister,? sister.{0,40}christmas",
+"fm": "sister,? sister.{0,40}christmas",
+"sm": "sister.{0,5}sister",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Sister, Sister)",
+"title:(Sister, Sister) AND title:(season)",
+"title:(Sister, Sister) AND title:(complete)",
+"title:(sister sister) AND title:(christmas)",
+"sister sister christmas"
+],
+"yt": [
+"Sister, Sister Christmas",
+"Sister, Sister Christmas full episode",
+"Sister, Sister christmas episode 1994",
+"Sister, Sister Christmas 1994",
+"Christmas Sister, Sister"
+],
+"raw": 1
+},
+{
+"k": "xehanginwithmrcooperchristmas1993_r",
+"kind": "ep",
+"series": "Hangin' with Mr. Cooper",
+"t": "Christmas",
+"y": 1993,
+"mins": 25,
+"must": "mr\\.? cooper.{0,40}christmas",
+"fm": "mr\\.? cooper.{0,40}christmas",
+"sm": "hangin.{0,5}with.{0,5}mr.{0,5}cooper",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Hangin' with Mr. Cooper)",
+"title:(Hangin' with Mr. Cooper) AND title:(season)",
+"title:(Hangin' with Mr. Cooper) AND title:(complete)",
+"title:(hangin with mr cooper) AND title:(christmas)",
+"hangin with mr cooper christmas"
+],
+"yt": [
+"Hangin' with Mr. Cooper Christmas",
+"Hangin' with Mr. Cooper Christmas full episode",
+"Hangin' with Mr. Cooper christmas episode 1993",
+"Hangin' with Mr. Cooper Christmas 1993",
+"Christmas Hangin' with Mr. Cooper"
+],
+"raw": 1
+},
+{
+"k": "xelivingsinglechristmas1994_r",
+"kind": "ep",
+"series": "Living Single",
+"t": "Christmas",
+"y": 1994,
+"mins": 25,
+"must": "living single.{0,40}christmas",
+"fm": "living single.{0,40}christmas",
+"sm": "living.{0,5}single",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Living Single)",
+"title:(Living Single) AND title:(season)",
+"title:(Living Single) AND title:(complete)",
+"title:(living single) AND title:(christmas)",
+"living single christmas"
+],
+"yt": [
+"Living Single Christmas",
+"Living Single Christmas full episode",
+"Living Single christmas episode 1994",
+"Living Single Christmas 1994",
+"Christmas Living Single"
+],
+"raw": 1
+},
+{
+"k": "xedinosaurschristmas1991_r",
+"kind": "ep",
+"series": "Dinosaurs",
+"t": "Christmas",
+"y": 1991,
+"mins": 25,
+"must": "dinosaurs.{0,40}christmas",
+"fm": "dinosaurs.{0,40}christmas",
+"sm": "dinosaurs",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Dinosaurs)",
+"title:(Dinosaurs) AND title:(season)",
+"title:(Dinosaurs) AND title:(complete)",
+"title:(dinosaurs) AND title:(christmas)",
+"dinosaurs christmas"
+],
+"yt": [
+"Dinosaurs Christmas",
+"Dinosaurs Christmas full episode",
+"Dinosaurs christmas episode 1991",
+"Dinosaurs Christmas 1991",
+"Christmas Dinosaurs"
+],
+"raw": 1
+},
+{
+"k": "xetheateamchristmas1984_r",
+"kind": "ep",
+"series": "The A-Team",
+"t": "Christmas",
+"y": 1984,
+"mins": 50,
+"must": "a-?team.{0,40}christmas",
+"fm": "a-?team.{0,40}christmas",
+"sm": "team",
+"lo": 2250,
+"hi": 6000,
+"ia": [
+"title:(The A-Team)",
+"title:(The A-Team) AND title:(season)",
+"title:(The A-Team) AND title:(complete)",
+"title:(team) AND title:(christmas)",
+"team christmas"
+],
+"yt": [
+"The A-Team Christmas",
+"The A-Team Christmas full episode",
+"The A-Team christmas episode 1984",
+"The A-Team Christmas 1984",
+"Christmas The A-Team"
+],
+"raw": 1
+},
+{
+"k": "xetaxichristmas1980_r",
+"kind": "ep",
+"series": "Taxi",
+"t": "Christmas",
+"y": 1980,
+"mins": 25,
+"must": "taxi.{0,40}christmas",
+"fm": "taxi.{0,40}christmas",
+"sm": "taxi",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Taxi)",
+"title:(Taxi) AND title:(season)",
+"title:(Taxi) AND title:(complete)",
+"title:(taxi) AND title:(christmas)",
+"taxi christmas"
+],
+"yt": [
+"Taxi Christmas",
+"Taxi Christmas full episode",
+"Taxi christmas episode 1980",
+"Taxi Christmas 1980",
+"Christmas Taxi"
+],
+"raw": 1
+},
+{
+"k": "xebarneymillerchristmas1978_r",
+"kind": "ep",
+"series": "Barney Miller",
+"t": "Christmas",
+"y": 1978,
+"mins": 25,
+"must": "barney miller.{0,40}christmas",
+"fm": "barney miller.{0,40}christmas",
+"sm": "barney.{0,5}miller",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Barney Miller)",
+"title:(Barney Miller) AND title:(season)",
+"title:(Barney Miller) AND title:(complete)",
+"title:(barney miller) AND title:(christmas)",
+"barney miller christmas"
+],
+"yt": [
+"Barney Miller Christmas",
+"Barney Miller Christmas full episode",
+"Barney Miller christmas episode 1978",
+"Barney Miller Christmas 1978",
+"Christmas Barney Miller"
+],
+"raw": 1
+},
+{
+"k": "xethebobnewhartshowchristmas1974_r",
+"kind": "ep",
+"series": "The Bob Newhart Show",
+"t": "Christmas",
+"y": 1974,
+"mins": 25,
+"must": "bob newhart show.{0,40}christmas",
+"fm": "bob newhart show.{0,40}christmas",
+"sm": "bob.{0,5}newhart.{0,5}show",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(The Bob Newhart Show)",
+"title:(The Bob Newhart Show) AND title:(season)",
+"title:(The Bob Newhart Show) AND title:(complete)",
+"title:(bob newhart show) AND title:(christmas)",
+"bob newhart show christmas"
+],
+"yt": [
+"The Bob Newhart Show Christmas",
+"The Bob Newhart Show Christmas full episode",
+"The Bob Newhart Show christmas episode 1974",
+"The Bob Newhart Show Christmas 1974",
+"Christmas The Bob Newhart Show"
+],
+"raw": 1
+},
+{
+"k": "xethejeffersonschristmas1977_r",
+"kind": "ep",
+"series": "The Jeffersons",
+"t": "Christmas",
+"y": 1977,
+"mins": 25,
+"must": "jeffersons.{0,40}christmas",
+"fm": "jeffersons.{0,40}christmas",
+"sm": "jeffersons",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(The Jeffersons)",
+"title:(The Jeffersons) AND title:(season)",
+"title:(The Jeffersons) AND title:(complete)",
+"title:(jeffersons) AND title:(christmas)",
+"jeffersons christmas"
+],
+"yt": [
+"The Jeffersons Christmas",
+"The Jeffersons Christmas full episode",
+"The Jeffersons christmas episode 1977",
+"The Jeffersons Christmas 1977",
+"Christmas The Jeffersons"
+],
+"raw": 1
+},
+{
+"k": "xegoodtimespennyschristmas1977_r",
+"kind": "ep",
+"series": "Good Times",
+"t": "Penny's Christmas",
+"y": 1977,
+"mins": 25,
+"must": "good times.{0,40}christmas",
+"fm": "good times.{0,40}christmas",
+"sm": "good.{0,5}times",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Good Times)",
+"title:(Good Times) AND title:(season)",
+"title:(Good Times) AND title:(complete)",
+"title:(good times) AND title:(penny christmas)",
+"good times penny christmas",
+"title:(good times) AND title:(christmas)"
+],
+"yt": [
+"Good Times Penny's Christmas",
+"Good Times Penny's Christmas full episode",
+"Good Times christmas episode 1977",
+"Good Times Penny's Christmas 1977",
+"Penny's Christmas Good Times"
+],
+"raw": 1
+},
+{
+"k": "xesanfordandsonebenezersanford1975_r",
+"kind": "ep",
+"series": "Sanford and Son",
+"t": "Ebenezer Sanford",
+"y": 1975,
+"mins": 25,
+"must": "ebenezer sanford",
+"fm": "ebenezer sanford",
+"sm": "sanford.{0,5}and.{0,5}son",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Sanford and Son)",
+"title:(Sanford and Son) AND title:(season)",
+"title:(Sanford and Son) AND title:(complete)",
+"title:(sanford and son) AND title:(ebenezer sanford)",
+"sanford and son ebenezer sanford",
+"title:(sanford and son) AND title:(christmas)"
+],
+"yt": [
+"Sanford and Son Ebenezer Sanford",
+"Sanford and Son Ebenezer Sanford full episode",
+"Sanford and Son christmas episode 1975",
+"Sanford and Son Ebenezer Sanford 1975",
+"Ebenezer Sanford Sanford and Son"
+],
+"raw": 1
+},
+{
+"k": "xeallinthefamilychristmas1975_r",
+"kind": "ep",
+"series": "All in the Family",
+"t": "Christmas",
+"y": 1975,
+"mins": 25,
+"must": "all in the family.{0,40}christmas",
+"fm": "all in the family.{0,40}christmas",
+"sm": "all.{0,5}in.{0,5}family",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(All in the Family)",
+"title:(All in the Family) AND title:(season)",
+"title:(All in the Family) AND title:(complete)",
+"title:(all in family) AND title:(christmas)",
+"all in family christmas"
+],
+"yt": [
+"All in the Family Christmas",
+"All in the Family Christmas full episode",
+"All in the Family christmas episode 1975",
+"All in the Family Christmas 1975",
+"Christmas All in the Family"
+],
+"raw": 1
+},
+{
+"k": "xediffrentstrokeschristmas1979_r",
+"kind": "ep",
+"series": "Diff'rent Strokes",
+"t": "Christmas",
+"y": 1979,
+"mins": 25,
+"must": "diff'?rent strokes.{0,40}christmas",
+"fm": "diff'?rent strokes.{0,40}christmas",
+"sm": "diff.{0,5}rent.{0,5}strokes",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Diff'rent Strokes)",
+"title:(Diff'rent Strokes) AND title:(season)",
+"title:(Diff'rent Strokes) AND title:(complete)",
+"title:(diff rent strokes) AND title:(christmas)",
+"diff rent strokes christmas"
+],
+"yt": [
+"Diff'rent Strokes Christmas",
+"Diff'rent Strokes Christmas full episode",
+"Diff'rent Strokes christmas episode 1979",
+"Diff'rent Strokes Christmas 1979",
+"Christmas Diff'rent Strokes"
+],
+"raw": 1
+},
+{
+"k": "xethefactsoflifechristmas1980_r",
+"kind": "ep",
+"series": "The Facts of Life",
+"t": "Christmas",
+"y": 1980,
+"mins": 25,
+"must": "facts of life.{0,40}christmas",
+"fm": "facts of life.{0,40}christmas",
+"sm": "facts.{0,5}of.{0,5}life",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(The Facts of Life)",
+"title:(The Facts of Life) AND title:(season)",
+"title:(The Facts of Life) AND title:(complete)",
+"title:(facts of life) AND title:(christmas)",
+"facts of life christmas"
+],
+"yt": [
+"The Facts of Life Christmas",
+"The Facts of Life Christmas full episode",
+"The Facts of Life christmas episode 1980",
+"The Facts of Life Christmas 1980",
+"Christmas The Facts of Life"
+],
+"raw": 1
+},
+{
+"k": "xepunkybrewsterchristmas1985_r",
+"kind": "ep",
+"series": "Punky Brewster",
+"t": "Christmas",
+"y": 1985,
+"mins": 25,
+"must": "punky brewster.{0,40}christmas",
+"fm": "punky brewster.{0,40}christmas",
+"sm": "punky.{0,5}brewster",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Punky Brewster)",
+"title:(Punky Brewster) AND title:(season)",
+"title:(Punky Brewster) AND title:(complete)",
+"title:(punky brewster) AND title:(christmas)",
+"punky brewster christmas"
+],
+"yt": [
+"Punky Brewster Christmas",
+"Punky Brewster Christmas full episode",
+"Punky Brewster christmas episode 1985",
+"Punky Brewster Christmas 1985",
+"Christmas Punky Brewster"
+],
+"raw": 1
+},
+{
+"k": "xesmallwonderchristmas1985_r",
+"kind": "ep",
+"series": "Small Wonder",
+"t": "Christmas",
+"y": 1985,
+"mins": 25,
+"must": "small wonder.{0,40}christmas",
+"fm": "small wonder.{0,40}christmas",
+"sm": "small.{0,5}wonder",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Small Wonder)",
+"title:(Small Wonder) AND title:(season)",
+"title:(Small Wonder) AND title:(complete)",
+"title:(small wonder) AND title:(christmas)",
+"small wonder christmas"
+],
+"yt": [
+"Small Wonder Christmas",
+"Small Wonder Christmas full episode",
+"Small Wonder christmas episode 1985",
+"Small Wonder Christmas 1985",
+"Christmas Small Wonder"
+],
+"raw": 1
+},
+{
+"k": "xecharlesinchargechristmas1987_r",
+"kind": "ep",
+"series": "Charles in Charge",
+"t": "Christmas",
+"y": 1987,
+"mins": 25,
+"must": "charles in charge.{0,40}christmas",
+"fm": "charles in charge.{0,40}christmas",
+"sm": "charles.{0,5}in.{0,5}charge",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Charles in Charge)",
+"title:(Charles in Charge) AND title:(season)",
+"title:(Charles in Charge) AND title:(complete)",
+"title:(charles in charge) AND title:(christmas)",
+"charles in charge christmas"
+],
+"yt": [
+"Charles in Charge Christmas",
+"Charles in Charge Christmas full episode",
+"Charles in Charge christmas episode 1987",
+"Charles in Charge Christmas 1987",
+"Christmas Charles in Charge"
+],
+"raw": 1
+},
+{
+"k": "xewebsterchristmas1984_r",
+"kind": "ep",
+"series": "Webster",
+"t": "Christmas",
+"y": 1984,
+"mins": 25,
+"must": "webster.{0,40}christmas",
+"fm": "webster.{0,40}christmas",
+"sm": "webster",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Webster)",
+"title:(Webster) AND title:(season)",
+"title:(Webster) AND title:(complete)",
+"title:(webster) AND title:(christmas)",
+"webster christmas"
+],
+"yt": [
+"Webster Christmas",
+"Webster Christmas full episode",
+"Webster christmas episode 1984",
+"Webster Christmas 1984",
+"Christmas Webster"
+],
+"raw": 1
+},
+{
+"k": "xekatealliechristmas1984_r",
+"kind": "ep",
+"series": "Kate & Allie",
+"t": "Christmas",
+"y": 1984,
+"mins": 25,
+"must": "kate (and|&) allie.{0,40}christmas",
+"fm": "kate (and|&) allie.{0,40}christmas",
+"sm": "kate.{0,5}allie",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Kate & Allie)",
+"title:(Kate & Allie) AND title:(season)",
+"title:(Kate & Allie) AND title:(complete)",
+"title:(kate allie) AND title:(christmas)",
+"kate allie christmas"
+],
+"yt": [
+"Kate & Allie Christmas",
+"Kate & Allie Christmas full episode",
+"Kate & Allie christmas episode 1984",
+"Kate & Allie Christmas 1984",
+"Christmas Kate & Allie"
+],
+"raw": 1
+},
+{
+"k": "xedoogiehowsermdchristmas1990_r",
+"kind": "ep",
+"series": "Doogie Howser, M.D.",
+"t": "Christmas",
+"y": 1990,
+"mins": 25,
+"must": "doogie.{0,40}christmas",
+"fm": "doogie.{0,40}christmas",
+"sm": "doogie.{0,5}howser.{0,5}m.{0,5}d",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Doogie Howser, M.D.)",
+"title:(Doogie Howser, M.D.) AND title:(season)",
+"title:(Doogie Howser, M.D.) AND title:(complete)",
+"title:(doogie howser m d) AND title:(christmas)",
+"doogie howser m d christmas"
+],
+"yt": [
+"Doogie Howser, M.D. Christmas",
+"Doogie Howser, M.D. Christmas full episode",
+"Doogie Howser, M.D. christmas episode 1990",
+"Doogie Howser, M.D. Christmas 1990",
+"Christmas Doogie Howser, M.D."
+],
+"raw": 1
+},
+{
+"k": "xeblossomchristmas1991_r",
+"kind": "ep",
+"series": "Blossom",
+"t": "Christmas",
+"y": 1991,
+"mins": 25,
+"must": "blossom.{0,40}christmas",
+"fm": "blossom.{0,40}christmas",
+"sm": "blossom",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Blossom)",
+"title:(Blossom) AND title:(season)",
+"title:(Blossom) AND title:(complete)",
+"title:(blossom) AND title:(christmas)",
+"blossom christmas"
+],
+"yt": [
+"Blossom Christmas",
+"Blossom Christmas full episode",
+"Blossom christmas episode 1991",
+"Blossom Christmas 1991",
+"Christmas Blossom"
+],
+"raw": 1
+},
+{
+"k": "xedharmagregchristmas1998_r",
+"kind": "ep",
+"series": "Dharma & Greg",
+"t": "Christmas",
+"y": 1998,
+"mins": 25,
+"must": "dharma (and|&) greg.{0,40}christmas",
+"fm": "dharma (and|&) greg.{0,40}christmas",
+"sm": "dharma.{0,5}greg",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Dharma & Greg)",
+"title:(Dharma & Greg) AND title:(season)",
+"title:(Dharma & Greg) AND title:(complete)",
+"title:(dharma greg) AND title:(christmas)",
+"dharma greg christmas"
+],
+"yt": [
+"Dharma & Greg Christmas",
+"Dharma & Greg Christmas full episode",
+"Dharma & Greg christmas episode 1998",
+"Dharma & Greg Christmas 1998",
+"Christmas Dharma & Greg"
+],
+"raw": 1
+},
+{
+"k": "xethenannychristmas1993_r",
+"kind": "ep",
+"series": "The Nanny",
+"t": "Christmas",
+"y": 1993,
+"mins": 25,
+"must": "the nanny.{0,40}christmas",
+"fm": "the nanny.{0,40}christmas",
+"sm": "nanny",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(The Nanny)",
+"title:(The Nanny) AND title:(season)",
+"title:(The Nanny) AND title:(complete)",
+"title:(nanny) AND title:(christmas)",
+"nanny christmas"
+],
+"yt": [
+"The Nanny Christmas",
+"The Nanny Christmas full episode",
+"The Nanny christmas episode 1993",
+"The Nanny Christmas 1993",
+"Christmas The Nanny"
+],
+"raw": 1
+},
+{
+"k": "xespincitychristmas1997_r",
+"kind": "ep",
+"series": "Spin City",
+"t": "Christmas",
+"y": 1997,
+"mins": 25,
+"must": "spin city.{0,40}christmas",
+"fm": "spin city.{0,40}christmas",
+"sm": "spin.{0,5}city",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Spin City)",
+"title:(Spin City) AND title:(season)",
+"title:(Spin City) AND title:(complete)",
+"title:(spin city) AND title:(christmas)",
+"spin city christmas"
+],
+"yt": [
+"Spin City Christmas",
+"Spin City Christmas full episode",
+"Spin City christmas episode 1997",
+"Spin City Christmas 1997",
+"Christmas Spin City"
+],
+"raw": 1
+},
+{
+"k": "xejustshootmechristmas1998_r",
+"kind": "ep",
+"series": "Just Shoot Me!",
+"t": "Christmas",
+"y": 1998,
+"mins": 25,
+"must": "just shoot me.{0,40}christmas",
+"fm": "just shoot me.{0,40}christmas",
+"sm": "just.{0,5}shoot.{0,5}me",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Just Shoot Me!)",
+"title:(Just Shoot Me!) AND title:(season)",
+"title:(Just Shoot Me!) AND title:(complete)",
+"title:(just shoot me) AND title:(christmas)",
+"just shoot me christmas"
+],
+"yt": [
+"Just Shoot Me! Christmas",
+"Just Shoot Me! Christmas full episode",
+"Just Shoot Me! christmas episode 1998",
+"Just Shoot Me! Christmas 1998",
+"Christmas Just Shoot Me!"
+],
+"raw": 1
+},
+{
+"k": "xethekingofqueenschristmas1999_r",
+"kind": "ep",
+"series": "The King of Queens",
+"t": "Christmas",
+"y": 1999,
+"mins": 25,
+"must": "king of queens.{0,40}christmas",
+"fm": "king of queens.{0,40}christmas",
+"sm": "king.{0,5}of.{0,5}queens",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(The King of Queens)",
+"title:(The King of Queens) AND title:(season)",
+"title:(The King of Queens) AND title:(complete)",
+"title:(king of queens) AND title:(christmas)",
+"king of queens christmas"
+],
+"yt": [
+"The King of Queens Christmas",
+"The King of Queens Christmas full episode",
+"The King of Queens christmas episode 1999",
+"The King of Queens Christmas 1999",
+"Christmas The King of Queens"
+],
+"raw": 1
+},
+{
+"k": "xescrubsmyownpersonaljesus2001_r",
+"kind": "ep",
+"series": "Scrubs",
+"t": "My Own Personal Jesus",
+"y": 2001,
+"mins": 25,
+"must": "my own personal jesus",
+"fm": "my own personal jesus|\\bs0?1 ?e0?11\\b|\\b1x0?11\\b",
+"sm": "scrubs",
+"lo": 1125,
+"hi": 3000,
+"ia": [
+"title:(Scrubs)",
+"title:(Scrubs) AND title:(season)",
+"title:(Scrubs) AND title:(complete)",
+"title:(scrubs) AND title:(my own personal jesus)",
+"scrubs my own personal jesus",
+"title:(scrubs) AND title:(christmas)"
+],
+"yt": [
+"Scrubs S01E11",
+"Scrubs S01E11 My Own Personal Jesus",
+"Scrubs My Own Personal Jesus",
+"Scrubs My Own Personal Jesus full episode",
+"Scrubs christmas episode 2001",
+"Scrubs My Own Personal Jesus 2001",
+"My Own Personal Jesus Scrubs"
+],
+"raw": 1
 }
 ]
