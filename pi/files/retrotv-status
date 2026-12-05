@@ -71,6 +71,7 @@ class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
 RB = 'https://samkpoezeriuurhyrrif.supabase.co/realtime/v1/api/broadcast'
 RK = 'sb_publishable_Bqq2ARWOinPrUQ6XegVb_A_BgdPx-XL'
+RD = 'https://samkpoezeriuurhyrrif.supabase.co/rest/v1/rpc/tv_diag_put'
 def code():
     c = ''
     try:
@@ -152,9 +153,15 @@ def beacon():
         up = float((rd('/proc/uptime', '0 0') or '0 0').split()[0])
         f = rd('/tmp/retrotv-fails', '')
         if up < 600 or f != lastf or time.time() - lasth >= 3600:
+            try: v = report()
+            except Exception: v = {'err': 'report failed'}
             try:
-                b = json.dumps({'messages': [{'topic': 'afterglow-diag', 'event': 'diag', 'payload': {'c': 'PI', 'k': 'pi', 'v': report()}, 'private': False}]}).encode()
+                b = json.dumps({'messages': [{'topic': 'afterglow-diag', 'event': 'diag', 'payload': {'c': 'PI', 'k': 'pi', 'v': v}, 'private': False}]}).encode()
                 urllib.request.urlopen(urllib.request.Request(RB, data=b, headers={'apikey': RK, 'Content-Type': 'application/json'}), timeout=15).read()
+            except Exception: pass
+            try:
+                b = json.dumps({'p': {'c': 'PI', 'k': 'pi', 'src': 'box', 'v': v}}).encode()
+                urllib.request.urlopen(urllib.request.Request(RD, data=b, headers={'apikey': RK, 'Content-Type': 'application/json'}), timeout=15).read()
             except Exception: pass
             lastf, lasth = f, time.time()
         time.sleep(30 if up < 600 else 60)

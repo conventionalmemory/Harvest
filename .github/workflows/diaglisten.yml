@@ -1,8 +1,5 @@
 name: Box diagnostics listener
 on:
-  schedule:
-    - cron: '0 10 * * *'
-    - cron: '35 11 * * *'
   workflow_dispatch:
     inputs:
       secs:
