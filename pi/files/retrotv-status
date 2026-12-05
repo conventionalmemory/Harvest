@@ -102,7 +102,50 @@ def report():
         lg.append(L[:2] + ['...'] + L[-22:] if len(L) > 26 else L)
     o['kiosk_log'] = [[x[:240] for x in L] for L in lg]
     o['fails'] = rd('/tmp/retrotv-fails', '')
+    o['linger'] = os.path.exists('/var/lib/systemd/linger/tv')
+    o['wd'] = [x[:200] for x in (rd(WDL, '') or '').splitlines()[-8:]]
     return o
+WD = '/var/lib/retrotv/watchdog.json'
+WDL = '/var/lib/retrotv/watchdog.log'
+def wdlog(m):
+    try:
+        os.makedirs(os.path.dirname(WDL), exist_ok=True)
+        t = (rd(WDL, '') or '').splitlines()[-200:]
+        t.append(time.strftime('%Y-%m-%d %H:%M:%S ') + m)
+        open(WDL, 'w').write('\n'.join(t) + '\n')
+    except Exception: pass
+def linger():
+    if os.path.exists('/var/lib/systemd/linger/tv'): return
+    r = subprocess.run(['loginctl', 'enable-linger', 'tv'], capture_output=True, text=True)
+    wdlog('enable-linger tv rc=%d %s' % (r.returncode, (r.stderr or '').strip()[:120]))
+def watchdog():
+    bad_since = None
+    while True:
+        time.sleep(60)
+        try:
+            up = float((rd('/proc/uptime', '0 0') or '0 0').split()[0])
+            if up < 420: continue
+            try: f = int(rd('/tmp/retrotv-fails', '0') or 0)
+            except Exception: f = 0
+            alive = bool(run('pgrep', '-x', 'chromium'))
+            if f < 6 and alive:
+                bad_since = None; continue
+            if bad_since is None:
+                bad_since = time.time(); wdlog('trouble fails=%d chromium=%s' % (f, alive)); continue
+            if time.time() - bad_since < 300: continue
+            try: st = json.loads(rd(WD, '') or '{}')
+            except Exception: st = {}
+            now = time.time()
+            r = [t for t in st.get('r', []) if now - t < 86400]
+            if (r and now - r[-1] < 3600) or len(r) >= 4: continue
+            r.append(now)
+            os.makedirs(os.path.dirname(WD), exist_ok=True)
+            open(WD, 'w').write(json.dumps({'r': r}))
+            wdlog('reboot fails=%d chromium=%s' % (f, alive))
+            subprocess.run(['sync'])
+            subprocess.run(['systemctl', 'reboot'])
+        except Exception as e:
+            wdlog('watchdog error ' + str(e)[:120])
 def beacon():
     lastf, lasth = None, 0
     while True:
@@ -115,5 +158,8 @@ def beacon():
             except Exception: pass
             lastf, lasth = f, time.time()
         time.sleep(30 if up < 600 else 60)
+try: linger()
+except Exception: pass
+threading.Thread(target=watchdog, daemon=True).start()
 threading.Thread(target=beacon, daemon=True).start()
 ThreadingHTTPServer(('127.0.0.1', 8765), H).serve_forever()

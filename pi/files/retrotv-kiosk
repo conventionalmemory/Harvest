@@ -50,12 +50,20 @@ N=$(cat "$F" 2>/dev/null || echo 0)
 echo $((N + 1)) > "$F"
 for k in 3 2 1; do [ -f "$LOGD/kiosk-$((k-1)).log" ] && mv -f "$LOGD/kiosk-$((k-1)).log" "$LOGD/kiosk-$k.log"; done
 LOG="$LOGD/kiosk-0.log"
+XN=""
+if [ -z "$XDG_RUNTIME_DIR" ] || [ ! -d "$XDG_RUNTIME_DIR" ] || [ ! -w "$XDG_RUNTIME_DIR" ]; then
+  X="/run/user/$(id -u)"
+  for i in $(seq 1 20); do [ -d "$X" ] && [ -w "$X" ] && break; sleep 0.5; done
+  if [ ! -d "$X" ] || [ ! -w "$X" ]; then X="/tmp/retrotv-xdg-$(id -u)"; mkdir -p "$X"; chmod 700 "$X"; fi
+  export XDG_RUNTIME_DIR="$X"
+  XN=" xdg=$X"
+fi
 EXTRA=""
 export WLR_NO_HARDWARE_CURSORS=1
 export WLR_LIBINPUT_NO_DEVICES=1
 if [ "$N" -ge 2 ]; then export WLR_RENDERER=pixman; EXTRA="--disable-gpu --disable-gpu-compositing"; fi
 if [ "$N" -ge 4 ]; then EXTRA="$EXTRA --disable-features=Vulkan,DefaultANGLEVulkan,VulkanFromANGLE --use-gl=disabled"; fi
-echo "retrotv start attempt $((N + 1)) renderer=${WLR_RENDERER:-default} extra=$EXTRA" > "$LOG"
+echo "retrotv start attempt $((N + 1)) renderer=${WLR_RENDERER:-default} extra=$EXTRA$XN" > "$LOG"
 ( sleep 120; kill -0 $$ 2>/dev/null && echo 0 > "$F" ) &
 exec >>"$LOG" 2>&1
 exec /usr/bin/cage -s -- "$BIN" --kiosk --noerrdialogs --disable-infobars --no-first-run --disable-session-crashed-bubble --autoplay-policy=no-user-gesture-required --check-for-update-interval=31536000 --disable-features=Translate,MediaRouter,HardwareMediaKeyHandling,AudioServiceSandbox,LocalNetworkAccessChecks,PrivateNetworkAccessSendPreflights,PrivateNetworkAccessRespectPreflightResults --overscroll-history-navigation=0 --disable-pinch --ozone-platform=wayland --enable-features=OverlayScrollbar --user-data-dir="$PROF" --password-store=basic $EXTRA $AUD "file:///usr/local/share/retrotv/wait.html#$(printf %s "$URL" | sed 's/&/%26/g;s/?/%3F/g;s/=/%3D/g')"
