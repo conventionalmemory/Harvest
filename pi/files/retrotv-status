@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-import json, os, re, socket, subprocess, threading, time, urllib.request
+import urllib.parse, json, os, re, socket, subprocess, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 ORIGINS = ('https://retrotvpi.conventionalmemory.io', 'https://retrotv.conventionalmemory.io', 'null')
 def rd(p, d=None):
@@ -64,6 +64,10 @@ class H(BaseHTTPRequestHandler):
         self.send_response(204); self.hdr(); self.end_headers()
     def do_GET(self):
         pth = self.path.split('?')[0]
+        if pth == '/beat':
+            try: pagebeat(urllib.parse.parse_qs(self.path.split('?', 1)[1] if '?' in self.path else ''))
+            except Exception: pass
+            self.send_response(204); self.hdr(); self.end_headers(); return
         if pth not in ('/status', '/net'):
             self.send_response(404); self.end_headers(); return
         b = json.dumps(status() if pth == '/status' else netinfo()).encode()
@@ -104,8 +108,33 @@ def report():
     o['kiosk_log'] = [[x[:240] for x in L] for L in lg]
     o['fails'] = rd('/tmp/retrotv-fails', '')
     o['linger'] = os.path.exists('/var/lib/systemd/linger/tv')
+    n = time.time()
+    o['page'] = {'beat_age': round(n - PG['lb']) if PG['lb'] else None, 'move_age': round(n - PG['lp']) if PG['lp'] else None, 'q': PG['q']}
     o['wd'] = [x[:200] for x in (rd(WDL, '') or '').splitlines()[-8:]]
     return o
+PG = {'seen': 0, 'lb': 0, 'lp': 0, 'p': None, 's': '', 'q': {}, 'ever': 0, 'since': time.time()}
+def pagebeat(q):
+    g = lambda k: (q.get(k) or [''])[0][:60]
+    now = time.time()
+    try: p = float(g('p') or -1)
+    except Exception: p = -1
+    src = g('s')
+    if not PG['seen']: PG['seen'] = now; PG['lp'] = now
+    PG['ever'] = 1
+    if src != PG['s'] or PG['p'] is None or abs(p - PG['p']) > 1: PG['lp'] = now
+    PG['lb'] = now; PG['p'] = p; PG['s'] = src
+    PG['q'] = {'on': g('on'), 'k': g('k'), 'in': g('in'), 'm': g('m'), 'pz': g('pz')}
+def pagetrouble():
+    now = time.time()
+    if not PG['seen']:
+        if PG['ever'] and now - PG['since'] > 900: return 'page did not come back'
+        return ''
+    if now - PG['lb'] > 600: return 'page stopped checking in'
+    q = PG['q']
+    if q.get('on') == '1' and q.get('k') == 'v' and q.get('in') == 'TV' and q.get('m') == 'video' and now - PG['lp'] > 600:
+        if not netinfo().get('inet'): return ''
+        return 'video stuck'
+    return ''
 WD = '/var/lib/retrotv/watchdog.json'
 WDL = '/var/lib/retrotv/watchdog.log'
 def wdlog(m):
@@ -119,6 +148,24 @@ def linger():
     if os.path.exists('/var/lib/systemd/linger/tv'): return
     r = subprocess.run(['loginctl', 'enable-linger', 'tv'], capture_output=True, text=True)
     wdlog('enable-linger tv rc=%d %s' % (r.returncode, (r.stderr or '').strip()[:120]))
+def restart_tv(why):
+    try: st = json.loads(rd(WD, '') or '{}')
+    except Exception: st = {}
+    now = time.time()
+    rs = [t for t in st.get('rs', []) if now - t < 10800]
+    if rs and now - rs[-1] < 1800: return
+    rs.append(now); st['rs'] = rs
+    os.makedirs(os.path.dirname(WD), exist_ok=True)
+    open(WD, 'w').write(json.dumps(st))
+    PG.update({'seen': 0, 'lb': 0, 'lp': 0, 'p': None, 's': '', 'since': now})
+    if len(rs) >= 3:
+        r = [t for t in st.get('r', []) if now - t < 86400]
+        if not ((r and now - r[-1] < 3600) or len(r) >= 4):
+            r.append(now); st['r'] = r; open(WD, 'w').write(json.dumps(st))
+            wdlog('reboot after %d restarts: %s' % (len(rs), why))
+            subprocess.run(['sync']); subprocess.run(['systemctl', 'reboot']); return
+    wdlog('restart tv: ' + why)
+    subprocess.run(['systemctl', 'restart', 'retrotv.service'])
 def watchdog():
     bad_since = None
     while True:
@@ -130,7 +177,10 @@ def watchdog():
             except Exception: f = 0
             alive = bool(run('pgrep', '-x', 'chromium'))
             if f < 6 and alive:
-                bad_since = None; continue
+                bad_since = None
+                why = pagetrouble()
+                if why: restart_tv(why)
+                continue
             if bad_since is None:
                 bad_since = time.time(); wdlog('trouble fails=%d chromium=%s' % (f, alive)); continue
             if time.time() - bad_since < 300: continue
