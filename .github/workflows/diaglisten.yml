@@ -1,0 +1,17 @@
+name: Box diagnostics listener
+on:
+  workflow_dispatch:
+    inputs:
+      secs:
+        description: seconds to listen
+        default: '4800'
+jobs:
+  listen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install websockets
+      - run: python3 harvest/diaglisten.py
+        env:
+          MAXS: ${{ inputs.secs }}
