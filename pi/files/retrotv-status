@@ -6,8 +6,8 @@ def rd(p, d=None):
     try:
         with open(p) as f: return f.read().strip()
     except Exception: return d
-def run(*a):
-    try: return subprocess.run(a, capture_output=True, text=True, timeout=3).stdout.strip()
+def run(*a, t=3):
+    try: return subprocess.run(a, capture_output=True, text=True, timeout=t).stdout.strip()
     except Exception: return ''
 def fan():
     base = '/sys/class/thermal'
@@ -109,19 +109,31 @@ def report():
     o['fails'] = rd('/tmp/retrotv-fails', '')
     o['linger'] = os.path.exists('/var/lib/systemd/linger/tv')
     n = time.time()
-    o['page'] = {'beat_age': round(n - PG['lb']) if PG['lb'] else None, 'move_age': round(n - PG['lp']) if PG['lp'] else None, 'q': PG['q']}
-    o['wd'] = [x[:200] for x in (rd(WDL, '') or '').splitlines()[-8:]]
+    o['page'] = {'beat_age': round(n - PG['lb']) if PG['lb'] else None, 'move_age': round(n - PG['lp']) if PG['lp'] else None, 'frame_age': round(n - PG['lf']) if PG['hasf'] and PG['lf'] else None, 'q': PG['q']}
+    o['wd'] = [x[:200] for x in (rd(WDL, '') or '').splitlines()[-20:]]
+    o['hl'] = [x[:160] for x in (rd(HL, '') or '').splitlines()[-36:]]
+    o['net_bad'] = round(n - NET['bad']) if NET['bad'] else 0
+    if o.get('up', 0) < 7200: o['prev'] = prevboot()
     return o
-PG = {'seen': 0, 'lb': 0, 'lp': 0, 'p': None, 's': '', 'q': {}, 'ever': 0, 'since': time.time()}
+PG = {'seen': 0, 'lb': 0, 'lp': 0, 'p': None, 's': '', 'q': {}, 'ever': 0, 'since': time.time(), 'f': None, 'lf': 0, 'hasf': 0}
+HB = {'w': time.time(), 'b': time.time()}
+NET = {'bad': 0, 'step': 0}
+HL = '/var/lib/retrotv/health.log'
+PREV = None
 def pagebeat(q):
     g = lambda k: (q.get(k) or [''])[0][:60]
     now = time.time()
     try: p = float(g('p') or -1)
     except Exception: p = -1
     src = g('s')
-    if not PG['seen']: PG['seen'] = now; PG['lp'] = now
+    if not PG['seen']: PG['seen'] = now; PG['lp'] = now; PG['lf'] = now
     PG['ever'] = 1
     if src != PG['s'] or PG['p'] is None or abs(p - PG['p']) > 1: PG['lp'] = now
+    fr = g('f')
+    if fr:
+        PG['hasf'] = 1
+        if fr != PG['f']: PG['lf'] = now
+        PG['f'] = fr
     PG['lb'] = now; PG['p'] = p; PG['s'] = src
     PG['q'] = {'on': g('on'), 'k': g('k'), 'in': g('in'), 'm': g('m'), 'pz': g('pz')}
 def pagetrouble():
@@ -129,7 +141,8 @@ def pagetrouble():
     if not PG['seen']:
         if PG['ever'] and now - PG['since'] > 900: return 'page did not come back'
         return ''
-    if now - PG['lb'] > 600: return 'page stopped checking in'
+    if now - PG['lb'] > 300: return 'page stopped checking in'
+    if PG['hasf'] and now - PG['lf'] > 180: return 'screen frozen'
     q = PG['q']
     if q.get('on') == '1' and q.get('k') == 'v' and q.get('in') == 'TV' and q.get('m') == 'video' and now - PG['lp'] > 600:
         if not netinfo().get('inet'): return ''
@@ -144,10 +157,76 @@ def wdlog(m):
         t.append(time.strftime('%Y-%m-%d %H:%M:%S ') + m)
         open(WDL, 'w').write('\n'.join(t) + '\n')
     except Exception: pass
+def hlog(m):
+    try:
+        os.makedirs(os.path.dirname(HL), exist_ok=True)
+        t = (rd(HL, '') or '').splitlines()[-400:]
+        t.append(time.strftime('%m-%d %H:%M ') + m)
+        open(HL, 'w').write('\n'.join(t) + '\n')
+    except Exception: pass
+def sh(*a, t=30):
+    try: subprocess.run(a, capture_output=True, text=True, timeout=t)
+    except Exception: pass
+def memav():
+    m = re.search(r'MemAvailable:\s+(\d+)', rd('/proc/meminfo', '') or '')
+    return int(m.group(1)) // 1024 if m else -1
+def dnsok(h='retrotvpi.conventionalmemory.io', t=8):
+    r = []
+    def f():
+        try: socket.getaddrinfo(h, 443); r.append(1)
+        except Exception: pass
+    th = threading.Thread(target=f, daemon=True); th.start(); th.join(t)
+    return bool(r)
+def prevboot():
+    global PREV
+    if PREV is None:
+        o = {}
+        k = run('journalctl', '-b', '-1', '-k', '--no-pager', '-o', 'short-iso', t=25)
+        o['kernel'] = [x[:220] for x in k.splitlines() if re.search(r'(?i)oom|out of memory|killed process|brcmf|voltage|watchdog|hung_task|blocked for more|call trace|mmc|i/o error|thermal', x)][-30:]
+        o['svc'] = [x[:220] for x in run('journalctl', '-b', '-1', '--no-pager', '-o', 'short-iso', '-n', '80', '-u', 'retrotv-status', '-u', 'retrotv.service', '-u', 'NetworkManager', '-u', 'retrotv-update', t=25).splitlines()][-80:]
+        o['err'] = [x[:220] for x in run('journalctl', '-b', '-1', '-p', 'err', '--no-pager', '-o', 'short-iso', '-n', '30', t=25).splitlines()][-30:]
+        o['boots'] = run('journalctl', '--list-boots', '--no-pager', t=15).splitlines()[-5:]
+        PREV = o
+    return PREV
+def put(p, s):
+    if (rd(p, '') or '') == s.strip(): return False
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, 'w') as f: f.write(s)
+    return True
+def setup():
+    try:
+        if put('/etc/NetworkManager/conf.d/retrotv-powersave.conf', '[connection]\nwifi.powersave = 2\n'):
+            sh('nmcli', 'general', 'reload'); wdlog('wifi power saving off')
+    except Exception: pass
+    sh('iw', 'dev', 'wlan0', 'set', 'power_save', 'off', t=5)
+    try:
+        if put('/etc/systemd/journald.conf.d/retrotv.conf', '[Journal]\nStorage=persistent\nSystemMaxUse=64M\n'):
+            os.makedirs('/var/log/journal', exist_ok=True)
+            sh('systemd-tmpfiles', '--create', '--prefix', '/var/log/journal')
+            sh('systemctl', 'restart', 'systemd-journald')
+            wdlog('system log kept across restarts')
+    except Exception: pass
+    try:
+        if os.path.exists('/dev/watchdog') and put('/etc/systemd/system.conf.d/retrotv-watchdog.conf', '[Manager]\nRuntimeWatchdogSec=14s\nRebootWatchdogSec=3min\n'):
+            sh('systemctl', 'daemon-reexec', t=90)
+            wdlog('hardware watchdog on')
+    except Exception: pass
 def linger():
     if os.path.exists('/var/lib/systemd/linger/tv'): return
     r = subprocess.run(['loginctl', 'enable-linger', 'tv'], capture_output=True, text=True)
     wdlog('enable-linger tv rc=%d %s' % (r.returncode, (r.stderr or '').strip()[:120]))
+def reboot(why):
+    try: st = json.loads(rd(WD, '') or '{}')
+    except Exception: st = {}
+    now = time.time()
+    r = [t for t in st.get('r', []) if now - t < 86400]
+    if (r and now - r[-1] < 3600) or len(r) >= 4: return False
+    r.append(now); st['r'] = r
+    os.makedirs(os.path.dirname(WD), exist_ok=True)
+    open(WD, 'w').write(json.dumps(st))
+    wdlog('reboot: ' + why); hlog('reboot: ' + why)
+    subprocess.run(['sync']); subprocess.run(['systemctl', 'reboot'])
+    return True
 def restart_tv(why):
     try: st = json.loads(rd(WD, '') or '{}')
     except Exception: st = {}
@@ -157,54 +236,86 @@ def restart_tv(why):
     rs.append(now); st['rs'] = rs
     os.makedirs(os.path.dirname(WD), exist_ok=True)
     open(WD, 'w').write(json.dumps(st))
-    PG.update({'seen': 0, 'lb': 0, 'lp': 0, 'p': None, 's': '', 'since': now})
-    if len(rs) >= 3:
-        r = [t for t in st.get('r', []) if now - t < 86400]
-        if not ((r and now - r[-1] < 3600) or len(r) >= 4):
-            r.append(now); st['r'] = r; open(WD, 'w').write(json.dumps(st))
-            wdlog('reboot after %d restarts: %s' % (len(rs), why))
-            subprocess.run(['sync']); subprocess.run(['systemctl', 'reboot']); return
-    wdlog('restart tv: ' + why)
+    PG.update({'seen': 0, 'lb': 0, 'lp': 0, 'p': None, 's': '', 'since': now, 'f': None, 'lf': 0, 'hasf': 0})
+    if len(rs) >= 3 and reboot('after %d page restarts: %s' % (len(rs), why)): return
+    wdlog('restart tv: ' + why); hlog('restart tv: ' + why)
     subprocess.run(['systemctl', 'restart', 'retrotv.service'])
+def netheal():
+    n = time.time()
+    ni = netinfo()
+    ok = ni['inet']
+    dn = dnsok() if ok else False
+    if ok and dn:
+        out = n - NET['bad'] if NET['bad'] else 0
+        if NET['bad']: wdlog('network back after %d s' % out); hlog('network back after %d s' % out)
+        NET.update(bad=0, step=0)
+        return out
+    if not NET['bad']:
+        NET['bad'] = n; wdlog('network trouble internet=%d dns=%d ip=%s' % (ok, dn, ni['ip'] or '-')); hlog('network trouble internet=%d dns=%d' % (ok, dn))
+        return 0
+    d = n - NET['bad']
+    if d > 180 and NET['step'] < 1:
+        NET['step'] = 1; wdlog('network fix: reconnect wifi')
+        if not ni['eth']:
+            sh('nmcli', 'radio', 'wifi', 'off'); time.sleep(3); sh('nmcli', 'radio', 'wifi', 'on'); time.sleep(8)
+            sh('nmcli', 'connection', 'up', 'retrotv-wifi', t=60)
+        sh('iw', 'dev', 'wlan0', 'set', 'power_save', 'off', t=5)
+    elif d > 480 and NET['step'] < 2:
+        NET['step'] = 2; wdlog('network fix: restart network service')
+        sh('systemctl', 'try-restart', 'systemd-resolved')
+        sh('systemctl', 'restart', 'NetworkManager', t=60)
+        time.sleep(10); sh('iw', 'dev', 'wlan0', 'set', 'power_save', 'off', t=5)
+    elif d > 1200 and NET['step'] < 3:
+        NET['step'] = 3
+        reboot('network down %d min' % (d // 60))
+    return 0
 def watchdog():
     bad_since = None
+    low = 0
+    last_h = 0
     while True:
+        HB['w'] = time.time()
         time.sleep(60)
+        HB['w'] = time.time()
         try:
             up = float((rd('/proc/uptime', '0 0') or '0 0').split()[0])
             if up < 420: continue
+            back = netheal()
+            HB['w'] = time.time()
+            mv = memav()
+            now = time.time()
+            if now - last_h >= 300:
+                last_h = now
+                q = PG['q']
+                hlog('net=%d mem=%d beat=%s frame=%s move=%s m=%s on=%s temp=%s' % (0 if NET['bad'] else 1, mv, round(now - PG['lb']) if PG['lb'] else '-', round(now - PG['lf']) if PG['hasf'] and PG['lf'] else '-', round(now - PG['lp']) if PG['lp'] else '-', q.get('m', ''), q.get('on', ''), status().get('temp')))
             try: f = int(rd('/tmp/retrotv-fails', '0') or 0)
             except Exception: f = 0
             alive = bool(run('pgrep', '-x', 'chromium'))
             if f < 6 and alive:
                 bad_since = None
+                if back > 120: restart_tv('network came back'); continue
+                low = low + 1 if 0 <= mv < 180 else 0
+                if low >= 3: low = 0; restart_tv('low memory %d MB' % mv); continue
                 why = pagetrouble()
                 if why: restart_tv(why)
                 continue
             if bad_since is None:
                 bad_since = time.time(); wdlog('trouble fails=%d chromium=%s' % (f, alive)); continue
             if time.time() - bad_since < 300: continue
-            try: st = json.loads(rd(WD, '') or '{}')
-            except Exception: st = {}
-            now = time.time()
-            r = [t for t in st.get('r', []) if now - t < 86400]
-            if (r and now - r[-1] < 3600) or len(r) >= 4: continue
-            r.append(now)
-            os.makedirs(os.path.dirname(WD), exist_ok=True)
-            open(WD, 'w').write(json.dumps({'r': r}))
-            wdlog('reboot fails=%d chromium=%s' % (f, alive))
-            subprocess.run(['sync'])
-            subprocess.run(['systemctl', 'reboot'])
+            reboot('fails=%d chromium=%s' % (f, alive))
         except Exception as e:
             wdlog('watchdog error ' + str(e)[:120])
 def beacon():
     lastf, lasth = None, 0
     while True:
+        HB['b'] = time.time()
         up = float((rd('/proc/uptime', '0 0') or '0 0').split()[0])
         f = rd('/tmp/retrotv-fails', '')
-        if up < 600 or f != lastf or time.time() - lasth >= 3600:
+        if up < 600 or f != lastf or time.time() - lasth >= 1800:
             try: v = report()
-            except Exception: v = {'err': 'report failed'}
+            except Exception as e: v = {'err': 'report failed ' + str(e)[:120]}
+            HB['b'] = time.time()
+            ok = False
             try:
                 b = json.dumps({'messages': [{'topic': 'afterglow-diag', 'event': 'diag', 'payload': {'c': 'PI', 'k': 'pi', 'v': v}, 'private': False}]}).encode()
                 urllib.request.urlopen(urllib.request.Request(RB, data=b, headers={'apikey': RK, 'Content-Type': 'application/json'}), timeout=15).read()
@@ -212,11 +323,29 @@ def beacon():
             try:
                 b = json.dumps({'p': {'c': 'PI', 'k': 'pi', 'src': 'box', 'v': v}}).encode()
                 urllib.request.urlopen(urllib.request.Request(RD, data=b, headers={'apikey': RK, 'Content-Type': 'application/json'}), timeout=15).read()
+                ok = True
             except Exception: pass
-            lastf, lasth = f, time.time()
+            if ok: lastf, lasth = f, time.time()
+            else: lasth = time.time() - 1500
         time.sleep(30 if up < 600 else 60)
+NS = os.environ.pop('NOTIFY_SOCKET', '')
+def notify(m):
+    a = NS
+    if not a: return
+    if a.startswith('@'): a = '\0' + a[1:]
+    try:
+        s = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM); s.connect(a); s.sendall(m.encode()); s.close()
+    except Exception: pass
 try: linger()
 except Exception: pass
+try: setup()
+except Exception: pass
+SRV = ThreadingHTTPServer(('127.0.0.1', 8765), H)
+threading.Thread(target=SRV.serve_forever, daemon=True).start()
 threading.Thread(target=watchdog, daemon=True).start()
 threading.Thread(target=beacon, daemon=True).start()
-ThreadingHTTPServer(('127.0.0.1', 8765), H).serve_forever()
+notify('READY=1')
+while True:
+    n = time.time()
+    if n - HB['w'] < 420 and n - HB['b'] < 900: notify('WATCHDOG=1')
+    time.sleep(20)

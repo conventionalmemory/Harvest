@@ -9,6 +9,10 @@ User=root
 ExecStart=/usr/local/bin/retrotv-status
 Restart=always
 RestartSec=5
+WatchdogSec=600
+NotifyAccess=main
+OOMScoreAdjust=-900
+TimeoutStopSec=20
 
 [Install]
 WantedBy=multi-user.target
