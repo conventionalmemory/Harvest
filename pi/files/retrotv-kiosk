@@ -58,7 +58,7 @@ if [ -z "$XDG_RUNTIME_DIR" ] || [ ! -d "$XDG_RUNTIME_DIR" ] || [ ! -w "$XDG_RUNT
   export XDG_RUNTIME_DIR="$X"
   XN=" xdg=$X"
 fi
-EXTRA=""
+EXTRA="--disable-gpu-rasterization --disable-accelerated-2d-canvas"
 export WLR_NO_HARDWARE_CURSORS=1
 export WLR_LIBINPUT_NO_DEVICES=1
 if [ "$N" -ge 2 ]; then export WLR_RENDERER=pixman; EXTRA="--disable-gpu --disable-gpu-compositing"; fi

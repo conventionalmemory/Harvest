@@ -114,6 +114,12 @@ def report():
     o['hl'] = [x[:160] for x in (rd(HL, '') or '').splitlines()[-36:]]
     o['net_bad'] = round(n - NET['bad']) if NET['bad'] else 0
     if o.get('up', 0) < 7200: o['prev'] = prevboot()
+    o['wdog'] = run('systemctl', 'show', '-p', 'RuntimeWatchdogUSec', '-p', 'RebootWatchdogUSec', '--value', t=5).split() + [x for x in os.listdir('/dev') if x.startswith('watchdog')]
+    o['logfs'] = run('findmnt', '-no', 'FSTYPE', '/var/log', t=5)
+    o['gpu'] = [x[:200] for x in run('journalctl', '-k', '-b', '--no-pager', '-o', 'short-iso', '-n', '300', t=15).splitlines() if re.search(GPUX, x)][-15:]
+    try:
+        if time.time() - os.path.getmtime(CR) < 172800: o['crash'] = (rd(CR, '') or '').splitlines()[-120:]
+    except Exception: pass
     return o
 PG = {'seen': 0, 'lb': 0, 'lp': 0, 'p': None, 's': '', 'q': {}, 'ever': 0, 'since': time.time(), 'f': None, 'lf': 0, 'hasf': 0}
 HB = {'w': time.time(), 'b': time.time()}
@@ -139,7 +145,7 @@ def pagebeat(q):
 def pagetrouble():
     now = time.time()
     if not PG['seen']:
-        if PG['ever'] and now - PG['since'] > 900: return 'page did not come back'
+        if PG['ever'] and now - PG['since'] > 600: return 'page did not come back'
         return ''
     if now - PG['lb'] > 300: return 'page stopped checking in'
     if PG['hasf'] and now - PG['lf'] > 180: return 'screen frozen'
@@ -207,14 +213,27 @@ def setup():
             wdlog('system log kept across restarts')
     except Exception: pass
     try:
-        if os.path.exists('/dev/watchdog') and put('/etc/systemd/system.conf.d/retrotv-watchdog.conf', '[Manager]\nRuntimeWatchdogSec=14s\nRebootWatchdogSec=3min\n'):
+        if os.path.exists('/dev/watchdog') and (put('/etc/systemd/system.conf.d/retrotv-watchdog.conf', '[Manager]\nRuntimeWatchdogSec=14s\nRebootWatchdogSec=3min\n') or run('systemctl', 'show', '-p', 'RuntimeWatchdogUSec', '--value', t=5) in ('0', 'infinity', '')):
             sh('systemctl', 'daemon-reexec', t=90)
-            wdlog('hardware watchdog on')
+            wdlog('hardware watchdog on ' + run('systemctl', 'show', '-p', 'RuntimeWatchdogUSec', '--value', t=5))
     except Exception: pass
 def linger():
     if os.path.exists('/var/lib/systemd/linger/tv'): return
     r = subprocess.run(['loginctl', 'enable-linger', 'tv'], capture_output=True, text=True)
     wdlog('enable-linger tv rc=%d %s' % (r.returncode, (r.stderr or '').strip()[:120]))
+CR = '/var/lib/retrotv/lastcrash.log'
+GPUX = r'(?i)v3d|vc4|drm|gpu|hang|timeout|timed out|reset|blocked for more|call trace|oom|killed process'
+def crashdump(why):
+    try:
+        k = run('journalctl', '-k', '-b', '--no-pager', '-o', 'short-iso', '-n', '400', t=20).splitlines()
+        o = ['== ' + time.strftime('%Y-%m-%d %H:%M:%S ') + why, '== kernel']
+        o += [x[:220] for x in k if re.search(GPUX, x)][-40:] + [x[:220] for x in k[-25:]]
+        o += ['== tv service'] + [x[:220] for x in run('journalctl', '-b', '--no-pager', '-o', 'short-iso', '-n', '30', '-u', 'retrotv.service', t=20).splitlines()]
+        for n in ('kiosk-0.log', 'kiosk-1.log'):
+            o += ['== ' + n] + [x[:220] for x in (rd('/home/tv/.cache/retrotv/' + n, '') or '').splitlines()[-25:]]
+        os.makedirs(os.path.dirname(CR), exist_ok=True)
+        open(CR, 'w').write('\n'.join(o) + '\n')
+    except Exception: pass
 def reboot(why):
     try: st = json.loads(rd(WD, '') or '{}')
     except Exception: st = {}
@@ -225,6 +244,8 @@ def reboot(why):
     os.makedirs(os.path.dirname(WD), exist_ok=True)
     open(WD, 'w').write(json.dumps(st))
     wdlog('reboot: ' + why); hlog('reboot: ' + why)
+    crashdump(why)
+    sh('systemd-run', '--quiet', '--unit=retrotv-forcereboot', '--on-active=150', '--timer-property=DefaultDependencies=no', '-p', 'DefaultDependencies=no', '/bin/sh', '-c', 'sync; echo 1 > /proc/sys/kernel/sysrq; echo b > /proc/sysrq-trigger', t=20)
     subprocess.run(['sync']); subprocess.run(['systemctl', 'reboot'])
     return True
 def restart_tv(why):
@@ -297,11 +318,13 @@ def watchdog():
                 low = low + 1 if 0 <= mv < 180 else 0
                 if low >= 3: low = 0; restart_tv('low memory %d MB' % mv); continue
                 why = pagetrouble()
-                if why: restart_tv(why)
+                if why in ('screen frozen', 'page did not come back'):
+                    if not reboot(why): restart_tv(why)
+                elif why: restart_tv(why)
                 continue
             if bad_since is None:
                 bad_since = time.time(); wdlog('trouble fails=%d chromium=%s' % (f, alive)); continue
-            if time.time() - bad_since < 300: continue
+            if time.time() - bad_since < 90: continue
             reboot('fails=%d chromium=%s' % (f, alive))
         except Exception as e:
             wdlog('watchdog error ' + str(e)[:120])
