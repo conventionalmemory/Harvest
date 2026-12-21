@@ -20,8 +20,13 @@ async def main():
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
         await pg.add_init_script("try{if(!sessionStorage.getItem('x')){sessionStorage.setItem('x',1);localStorage.setItem('afterglow-tv',JSON.stringify({year:%d,ch:2,on:true}))}}catch(e){}" % YR)
-        await pg.goto(SITE + '?pc=' + str(int(time.time())))
-        await pg.wait_for_timeout(8000)
+        await pg.goto(SITE + '?kiosk=1&tv=ZZZZZZZZ&os=2&pc=' + str(int(time.time())))
+        for i in range(40):
+            await pg.wait_for_timeout(1000)
+            if await pg.evaluate("typeof TV!=='undefined'"): break
+        else:
+            print('no TV', await pg.title(), (await pg.content())[:1500]); await b.close(); return
+        await pg.wait_for_timeout(4000)
         if not await pg.evaluate("TV.state().on"): await pg.evaluate("TV.cmd('power')")
         await pg.wait_for_timeout(3000)
         for c in CH:
