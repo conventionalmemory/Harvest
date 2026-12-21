@@ -13,8 +13,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: git clone -q --depth 1 https://github.com/conventionalmemory/ConventionalMemory.github.io.git site && (cd site/retrotv && nohup python3 -m http.server 8080 > /dev/null 2>&1 &) && sleep 2
       - run: python3 harvest/playcheck.py
         env:
+          SITE: http://127.0.0.1:8080/
           YR: ${{ inputs.yr }}
           CH: ${{ inputs.ch }}
       - uses: actions/upload-artifact@v4
