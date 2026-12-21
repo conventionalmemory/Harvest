@@ -1,0 +1,23 @@
+name: Playback check
+on:
+  workflow_dispatch:
+    inputs:
+      yr:
+        default: '1998'
+      ch:
+        default: '2,4,5,6,8,9,10,11,12,14,16,21,23,24,28,31,34,40,43,48'
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: python3 harvest/playcheck.py
+        env:
+          YR: ${{ inputs.yr }}
+          CH: ${{ inputs.ch }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: playcheck
+          path: playcheck.json
