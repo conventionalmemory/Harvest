@@ -223,6 +223,9 @@ def setup():
         if put('/etc/modprobe.d/retrotv-wifi.conf', 'options brcmfmac roamoff=1\n'): wdlog('wifi chip roaming off from next restart')
     except Exception: pass
     try:
+        if put('/etc/modprobe.d/retrotv-codec.conf', 'blacklist bcm2835_codec\n'): wdlog('hardware video decoder off from next restart')
+    except Exception: pass
+    try:
         if put('/etc/NetworkManager/conf.d/retrotv-powersave.conf', '[connection]\nwifi.powersave = 2\n'):
             sh('nmcli', 'general', 'reload'); wdlog('wifi power saving off')
     except Exception: pass
@@ -313,6 +316,7 @@ def netheal():
         reboot('network down %d min' % (d // 60))
     return 0
 def watchdog():
+    sw = 0
     bad_since = None
     low = 0
     last_h = 0
@@ -325,6 +329,12 @@ def watchdog():
             if up < 420: continue
             lt = time.localtime()
             if lt.tm_hour == 4 and 45 <= lt.tm_min < 58 and up > 21600 and reboot('nightly refresh'): continue
+            if not sw:
+                pc = run('pgrep', '-af', 'chromium')
+                q = PG['q']
+                if '--kiosk' in pc and 'disable-accelerated-video-decode' not in pc and (q.get('m') == 'guide' or q.get('on') == '0'):
+                    sw = 1; restart_tv('switch to software video decoding'); continue
+                if 'disable-accelerated-video-decode' in pc: sw = 1
             back = netheal()
             HB['w'] = time.time()
             mv = memav()
