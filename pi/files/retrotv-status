@@ -116,7 +116,9 @@ def report():
     if o.get('up', 0) < 7200: o['prev'] = prevboot()
     o['wdog'] = run('systemctl', 'show', '-p', 'RuntimeWatchdogUSec', '-p', 'RebootWatchdogUSec', '--value', t=5).split() + [x for x in os.listdir('/dev') if x.startswith('watchdog')]
     o['logfs'] = run('findmnt', '-no', 'FSTYPE', '/var/log', t=5)
-    o['gpu'] = [x[:200] for x in run('journalctl', '-k', '-b', '--no-pager', '-o', 'short-iso', '-n', '300', t=15).splitlines() if re.search(GPUX, x)][-15:]
+    kl = run('journalctl', '-k', '-b', '--no-pager', '-o', 'short-iso', '-n', '1500', t=20).splitlines()
+    o['gpu'] = [x[:200] for x in kl if re.search(GPUX, x)][-25:]
+    o['ktrace'] = ktrace(kl)
     try:
         if time.time() - os.path.getmtime(CR) < 172800: o['crash'] = (rd(CR, '') or '').splitlines()[-120:]
     except Exception: pass
@@ -183,12 +185,21 @@ def dnsok(h='retrotvpi.conventionalmemory.io', t=8):
         except Exception: pass
     th = threading.Thread(target=f, daemon=True); th.start(); th.join(t)
     return bool(r)
+def ktrace(kl):
+    out = []
+    for i, x in enumerate(kl):
+        if re.search(r'(?i)WARNING: CPU|BUG: |Call trace:|blocked for more than|soft lockup|rcu.*stall', x):
+            if out and i - out[-1][1] < 25: continue
+            out.append((max(0, i - 4), i))
+    return [[y[:200] for y in kl[a:a + 26]] for a, _ in out[-3:]]
 def prevboot():
     global PREV
     if PREV is None:
         o = {}
         k = run('journalctl', '-b', '-1', '-k', '--no-pager', '-o', 'short-iso', t=25)
-        o['kernel'] = [x[:220] for x in k.splitlines() if re.search(r'(?i)oom|out of memory|killed process|brcmf|voltage|watchdog|hung_task|blocked for more|call trace|mmc|i/o error|thermal', x)][-30:]
+        kk = k.splitlines()
+        o['kernel'] = [x[:220] for x in kk if re.search(r'(?i)oom|out of memory|killed process|brcmf|voltage|watchdog|hung_task|blocked for more|call trace|mmc|i/o error|thermal|warning:|bug:|lockup|stall', x)][-40:]
+        o['ktrace'] = ktrace(kk)
         o['svc'] = [x[:220] for x in run('journalctl', '-b', '-1', '--no-pager', '-o', 'short-iso', '-n', '80', '-u', 'retrotv-status', '-u', 'retrotv.service', '-u', 'NetworkManager', '-u', 'retrotv-update', t=25).splitlines()][-80:]
         o['err'] = [x[:220] for x in run('journalctl', '-b', '-1', '-p', 'err', '--no-pager', '-o', 'short-iso', '-n', '30', t=25).splitlines()][-30:]
         o['boots'] = run('journalctl', '--list-boots', '--no-pager', t=15).splitlines()[-5:]
@@ -200,6 +211,17 @@ def put(p, s):
     with open(p, 'w') as f: f.write(s)
     return True
 def setup():
+    try:
+        cf = '/boot/firmware/config.txt'
+        t = rd(cf, '') or ''
+        if t and 'dtoverlay=disable-bt' not in t:
+            with open(cf, 'a') as f: f.write('\n[all]\ndtoverlay=disable-bt\n')
+            sh('systemctl', 'disable', 'hciuart'); sh('systemctl', 'disable', 'bluetooth')
+            wdlog('bluetooth off from next restart')
+    except Exception: pass
+    try:
+        if put('/etc/modprobe.d/retrotv-wifi.conf', 'options brcmfmac roamoff=1\n'): wdlog('wifi chip roaming off from next restart')
+    except Exception: pass
     try:
         if put('/etc/NetworkManager/conf.d/retrotv-powersave.conf', '[connection]\nwifi.powersave = 2\n'):
             sh('nmcli', 'general', 'reload'); wdlog('wifi power saving off')
@@ -222,7 +244,7 @@ def linger():
     r = subprocess.run(['loginctl', 'enable-linger', 'tv'], capture_output=True, text=True)
     wdlog('enable-linger tv rc=%d %s' % (r.returncode, (r.stderr or '').strip()[:120]))
 CR = '/var/lib/retrotv/lastcrash.log'
-GPUX = r'(?i)v3d|vc4|drm|gpu|hang|timeout|timed out|reset|blocked for more|call trace|oom|killed process'
+GPUX = r'(?i)v3d|vc4|drm|gpu|hang|timeout|timed out|reset|blocked for more|call trace|oom|killed process|warning:|bug:|brcmf|mmc|sdio|lockup|stall'
 def crashdump(why):
     try:
         k = run('journalctl', '-k', '-b', '--no-pager', '-o', 'short-iso', '-n', '400', t=20).splitlines()
@@ -239,7 +261,7 @@ def reboot(why):
     except Exception: st = {}
     now = time.time()
     r = [t for t in st.get('r', []) if now - t < 86400]
-    if (r and now - r[-1] < 3600) or len(r) >= 4: return False
+    if (r and now - r[-1] < 900) or len(r) >= 12: return False
     r.append(now); st['r'] = r
     os.makedirs(os.path.dirname(WD), exist_ok=True)
     open(WD, 'w').write(json.dumps(st))
@@ -286,7 +308,7 @@ def netheal():
         sh('systemctl', 'try-restart', 'systemd-resolved')
         sh('systemctl', 'restart', 'NetworkManager', t=60)
         time.sleep(10); sh('iw', 'dev', 'wlan0', 'set', 'power_save', 'off', t=5)
-    elif d > 1200 and NET['step'] < 3:
+    elif d > 720 and NET['step'] < 3:
         NET['step'] = 3
         reboot('network down %d min' % (d // 60))
     return 0
@@ -301,6 +323,8 @@ def watchdog():
         try:
             up = float((rd('/proc/uptime', '0 0') or '0 0').split()[0])
             if up < 420: continue
+            lt = time.localtime()
+            if lt.tm_hour == 4 and 45 <= lt.tm_min < 58 and up > 21600 and reboot('nightly refresh'): continue
             back = netheal()
             HB['w'] = time.time()
             mv = memav()
