@@ -50,10 +50,15 @@ jobs:
       - name: Exact dates
         if: github.event.inputs.mode == 'full'
         run: python3 harvest/arcade_dates.py
+      - name: Clip framing
+        if: github.event.inputs.mode == 'full'
+        run: |
+          pip install -q pillow
+          python3 harvest/yt_frames.py
       - name: Commit
         run: |
           git config user.name "Conventional Memory"
           git config user.email "conventionalmemory@users.noreply.github.com"
-          for f in catalog/arcade.json.gz catalog/arcade_test.json.gz; do [ -f $f ] && git add $f; done
+          for f in catalog/arcade.json.gz catalog/arcade_test.json.gz catalog/yt_frames.json.gz; do [ -f $f ] && git add $f; done
           git commit -q -m "Update arcade catalog" || exit 0
           for i in 1 2 3 4 5; do git pull -q --rebase && git push && break; sleep 10; done

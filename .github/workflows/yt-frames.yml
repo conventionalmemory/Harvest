@@ -1,0 +1,25 @@
+name: Arcade clip framing
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: arcade
+  cancel-in-progress: false
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Detect clip layouts
+        run: |
+          pip install -q pillow
+          python3 harvest/yt_frames.py
+      - name: Commit
+        run: |
+          git config user.name "Conventional Memory"
+          git config user.email "conventionalmemory@users.noreply.github.com"
+          git add catalog/yt_frames.json.gz
+          git commit -q -m "Arcade clip framing" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push && break; sleep 10; done
