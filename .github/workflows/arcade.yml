@@ -1,0 +1,27 @@
+name: Arcade channel harvest
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: full or test
+        default: full
+permissions:
+  contents: write
+concurrency:
+  group: arcade
+  cancel-in-progress: false
+jobs:
+  arcade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - name: Harvest games and clips
+        run: MODE=${{ github.event.inputs.mode }} THREADS=8 BUDGET_MIN=320 python3 harvest/arcade.py
+      - name: Commit
+        run: |
+          git config user.name "Conventional Memory"
+          git config user.email "conventionalmemory@users.noreply.github.com"
+          git add catalog/arcade.json.gz catalog/arcade_test.json.gz 2>/dev/null || true
+          git commit -q -m "Update arcade catalog" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push && break; sleep 10; done

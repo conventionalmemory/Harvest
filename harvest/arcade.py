@@ -1,0 +1,413 @@
+import gzip, json, os, re, sys, time, random, threading, collections, math, datetime, urllib.request, urllib.parse
+from concurrent.futures import ThreadPoolExecutor
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, 'catalog', 'arcade_test.json.gz' if os.environ.get('MODE') == 'test' else 'arcade.json.gz')
+MODE = os.environ.get('MODE', 'full')
+THREADS = int(os.environ.get('THREADS', '8'))
+BUDGET = float(os.environ.get('BUDGET_MIN', '300')) * 60
+Y0, Y1 = int(os.environ.get('Y0', '1978')), int(os.environ.get('Y1', '2004'))
+T0 = time.time()
+UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
+WUA = 'ConventionalMemoryHarvest/1.0 (https://conventionalmemory.io; conventionalmemory@users.noreply.github.com)'
+CTX = {'client': {'clientName': 'WEB', 'clientVersion': '2.20240620.05.00', 'hl': 'en', 'gl': 'US'}}
+STAT = collections.Counter()
+LOCK = threading.Lock()
+
+
+def left():
+    return BUDGET - (time.time() - T0)
+
+
+def http(url, data=None, headers=None, tries=4, timeout=25, ua=UA):
+    h = {'User-Agent': ua, 'Accept-Language': 'en-US,en;q=0.9'}
+    if headers: h.update(headers)
+    last = None
+    for a in range(tries):
+        try:
+            req = urllib.request.Request(url, data=data, headers=h)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.status, r.read()
+        except urllib.error.HTTPError as e:
+            last = e.code
+            if e.code in (400, 401, 403, 404): return e.code, b''
+            time.sleep(2 + a * 4 + random.random() * 3)
+        except Exception as e:
+            last = str(e)[:60]
+            time.sleep(1.5 + a * 3 + random.random() * 2)
+    with LOCK: STAT['httpfail'] += 1
+    return last if isinstance(last, int) else 0, b''
+
+
+def inner(ep, body, tries=4):
+    b = dict(body); b['context'] = CTX
+    st, raw = http('https://www.youtube.com/youtubei/v1/' + ep + '?prettyPrint=false', json.dumps(b).encode(), {'Content-Type': 'application/json', 'Origin': 'https://www.youtube.com', 'X-YouTube-Client-Name': '1', 'X-YouTube-Client-Version': CTX['client']['clientVersion']}, tries)
+    with LOCK: STAT['yt_' + ep + '_' + str(st)] += 1
+    if st != 200: return None
+    try: return json.loads(raw)
+    except Exception: return None
+
+
+def walk(o, key, out):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k == key: out.append(v)
+            else: walk(v, key, out)
+    elif isinstance(o, list):
+        for v in o: walk(v, key, out)
+    return out
+
+
+def txt(o):
+    if not o: return ''
+    if isinstance(o, str): return o
+    if 'simpleText' in o: return o['simpleText']
+    return ''.join(r.get('text', '') for r in o.get('runs', []))
+
+
+def secs(s):
+    p = [int(x) for x in re.findall(r'\d+', s or '')]
+    if not p or ':' not in (s or ''): return 0
+    v = 0
+    for x in p: v = v * 60 + x
+    return v
+
+
+def views(s):
+    m = re.search(r'([\d,.]+)\s*([KMB]?)', (s or '').replace('No views', '0'))
+    if not m: return 0
+    try: v = float(m.group(1).replace(',', ''))
+    except Exception: return 0
+    return int(v * {'': 1, 'K': 1e3, 'M': 1e6, 'B': 1e9}[m.group(2)])
+
+
+def vr_to(v):
+    vid = v.get('videoId')
+    if not vid: return None
+    ow = v.get('ownerText') or v.get('longBylineText') or v.get('shortBylineText') or {}
+    live = 'LIVE' in json.dumps(v.get('badges') or []) or 'upcomingEventData' in v
+    return {'vid': vid, 't': txt(v.get('title')), 'ch': txt(ow), 'dur': secs(txt(v.get('lengthText'))), 'views': views(txt(v.get('viewCountText'))), 'live': 1 if live else 0}
+
+
+def search(q, pages=1):
+    out = []
+    d = inner('search', {'query': q, 'params': 'EgIQAQ=='})
+    for pg in range(pages):
+        if not d: break
+        for v in walk(d, 'videoRenderer', []):
+            x = vr_to(v)
+            if x and not x['live']: out.append(x)
+        tk = [c.get('token') for c in walk(d, 'continuationCommand', []) if c.get('token')]
+        if pg + 1 >= pages or not tk or left() < 300: break
+        time.sleep(0.4 + random.random() * 0.6)
+        d = inner('search', {'continuation': tk[0]})
+    return out
+
+
+def player(vid):
+    d = inner('player', {'videoId': vid}, 2)
+    if not d: return {}
+    ps = d.get('playabilityStatus') or {}
+    vd = d.get('videoDetails') or {}
+    mf = (d.get('microformat') or {}).get('playerMicroformatRenderer') or {}
+    r = {'status': ps.get('status', ''), 'emb': ps.get('playableInEmbed'), 'dur': int(vd.get('lengthSeconds') or 0)}
+    ac = mf.get('availableCountries')
+    if ac is not None: r['us'] = 1 if 'US' in ac else 0
+    return r
+
+
+def wd(q, tries=5):
+    url = 'https://query.wikidata.org/sparql?format=json&query=' + urllib.parse.quote(q)
+    for a in range(tries):
+        st, raw = http(url, headers={'Accept': 'application/sparql-results+json'}, tries=1, timeout=90, ua=WUA)
+        with LOCK: STAT['wd_' + str(st)] += 1
+        if st == 200:
+            try: return json.loads(raw)['results']['bindings']
+            except Exception: pass
+        time.sleep(5 + a * 10)
+    return []
+
+
+def qid(u):
+    return u.rsplit('/', 1)[-1]
+
+
+NA = {'Q49', 'Q30', 'Q13780930', 'Q828', 'Q16'}
+PMAP = [
+    (r'arcade', 'ARCADE'), (r'super nintendo|super famicom', 'SUPER NES'), (r'^nintendo entertainment system|^family computer|famicom disk', 'NES'),
+    (r'nintendo 64', 'NINTENDO 64'), (r'gamecube', 'GAMECUBE'), (r'game boy advance', 'GAME BOY ADVANCE'), (r'game boy color', 'GAME BOY COLOR'),
+    (r'^game boy$', 'GAME BOY'), (r'nintendo ds', 'NINTENDO DS'), (r'virtual boy', 'VIRTUAL BOY'), (r'sega cd|mega-cd|mega cd', 'SEGA CD'),
+    (r'32x', 'SEGA 32X'), (r'mega drive|genesis', 'GENESIS'), (r'saturn', 'SATURN'), (r'dreamcast', 'DREAMCAST'), (r'master system|sega mark iii', 'MASTER SYSTEM'),
+    (r'game gear', 'GAME GEAR'), (r'sg-1000', 'SG-1000'), (r'^playstation$|^playstation \(console\)', 'PLAYSTATION'), (r'playstation 2', 'PLAYSTATION 2'),
+    (r'playstation portable', 'PSP'), (r'xbox', 'XBOX'), (r'turbografx|pc engine', 'TURBOGRAFX-16'), (r'neo geo|neo-geo', 'NEO GEO'),
+    (r'atari 2600', 'ATARI 2600'), (r'atari 5200', 'ATARI 5200'), (r'atari 7800', 'ATARI 7800'), (r'lynx', 'ATARI LYNX'), (r'jaguar', 'ATARI JAGUAR'),
+    (r'atari st', 'ATARI ST'), (r'atari 8-bit|atari 400|atari 800', 'ATARI 800'), (r'colecovision', 'COLECOVISION'), (r'intellivision', 'INTELLIVISION'),
+    (r'vectrex', 'VECTREX'), (r'odyssey', 'ODYSSEY 2'), (r'commodore 64', 'COMMODORE 64'), (r'vic-20', 'VIC-20'), (r'amiga', 'AMIGA'),
+    (r'ms-dos|^dos$|pc booter|ibm pc', 'PC'), (r'windows', 'PC'), (r'macintosh|mac os|classic mac', 'MAC'), (r'apple ii', 'APPLE II'),
+    (r'trs-80|tandy', 'TRS-80'), (r'zx spectrum', 'ZX SPECTRUM'), (r'amstrad', 'AMSTRAD CPC'), (r'msx', 'MSX'), (r'3do', '3DO'), (r'cd-i', 'CD-I'),
+    (r'n-gage', 'N-GAGE'), (r'linux', 'PC'),
+]
+PREF = ['ARCADE', 'NES', 'SUPER NES', 'GENESIS', 'NINTENDO 64', 'PLAYSTATION', 'PLAYSTATION 2', 'GAMECUBE', 'XBOX', 'DREAMCAST', 'SATURN', 'GAME BOY', 'GAME BOY ADVANCE', 'GAME BOY COLOR',
+        'TURBOGRAFX-16', 'SEGA CD', 'ATARI 2600', 'COLECOVISION', 'INTELLIVISION', 'ATARI 5200', 'ATARI 7800', 'MASTER SYSTEM', 'GAME GEAR', 'NEO GEO', 'PC', 'COMMODORE 64', 'AMIGA',
+        'APPLE II', 'ATARI 800', 'MAC', '3DO', 'ATARI JAGUAR', 'ATARI LYNX', 'SEGA 32X', 'VIRTUAL BOY', 'NINTENDO DS', 'PSP', 'VECTREX', 'ODYSSEY 2']
+QP = {'SUPER NES': 'snes', 'NINTENDO 64': 'n64', 'PLAYSTATION': 'ps1', 'PLAYSTATION 2': 'ps2', 'GAME BOY ADVANCE': 'gba', 'TURBOGRAFX-16': 'turbografx', 'COMMODORE 64': 'c64', 'ATARI 2600': 'atari 2600', 'PC': 'pc'}
+
+
+def pshort(lbl):
+    l = (lbl or '').lower().strip()
+    for pat, s in PMAP:
+        if re.search(pat, l): return s
+    return ''
+
+
+def kper(y):
+    if MODE == 'test': return 5
+    return 45 if y < 1983 else 60 if y < 1988 else 80 if y < 1992 else 110
+
+
+def games_for_year(y):
+    q = ('SELECT DISTINCT ?g ?l ?sl WHERE { ?g wdt:P31 wd:Q7889; wikibase:sitelinks ?sl. FILTER(?sl >= 5) '
+         '?g wdt:P577 ?d. FILTER(?d >= "%d-01-01T00:00:00Z"^^xsd:dateTime && ?d < "%d-01-01T00:00:00Z"^^xsd:dateTime) '
+         '?g rdfs:label ?l. FILTER(lang(?l)="en") }' % (y, y + 1))
+    rows = wd(q)
+    out = {}
+    for r in rows:
+        g = qid(r['g']['value'])
+        out[g] = {'q': g, 'l': r['l']['value'], 'sl': int(r['sl']['value'])}
+    return list(out.values())
+
+
+def details(G):
+    ids = [g['q'] for g in G]
+    for i in range(0, len(ids), 120):
+        vals = ' '.join('wd:' + x for x in ids[i:i + 120])
+        q = ('SELECT ?g ?d ?prec ?reg WHERE { VALUES ?g { %s } ?g p:P577 ?st. ?st psv:P577 ?v. ?v wikibase:timeValue ?d; wikibase:timePrecision ?prec. '
+             'OPTIONAL { ?st pq:P291 ?reg } }' % vals)
+        for r in wd(q):
+            g = qid(r['g']['value'])
+            G2 = GI.get(g)
+            if not G2: continue
+            G2.setdefault('ds', []).append((r['d']['value'][:10], int(r['prec']['value']), qid(r['reg']['value']) if 'reg' in r else ''))
+        q = ('SELECT ?g ?pl WHERE { VALUES ?g { %s } ?g wdt:P400 ?p. ?p rdfs:label ?pl. FILTER(lang(?pl)="en") }' % vals)
+        for r in wd(q):
+            g = qid(r['g']['value'])
+            if g in GI: GI[g].setdefault('pl', []).append(r['pl']['value'])
+        q = ('SELECT ?g ?gl WHERE { VALUES ?g { %s } ?g wdt:P136 ?x. ?x rdfs:label ?gl. FILTER(lang(?gl)="en") }' % vals)
+        for r in wd(q):
+            g = qid(r['g']['value'])
+            if g in GI: GI[g].setdefault('ge', []).append(r['gl']['value'].lower())
+        time.sleep(1)
+
+
+def pick_date(g):
+    ds = [d for d in g.get('ds', []) if re.match(r'^\d{4}-\d\d-\d\d$', d[0]) and int(d[0][:4]) >= 1970]
+    if not ds: return None, 0
+    na = [d for d in ds if d[2] in NA]
+    nr = [d for d in ds if not d[2]]
+    pool = na or nr or ds
+    best = sorted(pool, key=lambda d: (d[0], -d[1]))
+    d, p = best[0][0], best[0][1]
+    if not na and not nr: STAT['date_foreign'] += 1
+    y, m, dd = d.split('-')
+    if p <= 9 or m == '00': return '%s-06-15' % y, 9
+    if p == 10 or dd == '00': return '%s-%s-15' % (y, m), 10
+    return d, 11
+
+
+STOP = {'the', 'of', 'a', 'an', 'and', 'in', 'to', 'for', 'on', 'at', 'vs', 'episode', 'edition'}
+ROMAN = {'ii': '2', 'iii': '3', 'iv': '4', 'v': '5', 'vi': '6', 'vii': '7', 'viii': '8', 'ix': '9', 'x': '10'}
+
+
+def norm(s):
+    s = (s or '').lower().replace('&', ' and ').replace("'", '').replace('.', ' ')
+    s = re.sub(r'[^a-z0-9]+', ' ', s)
+    return [ROMAN.get(w, w) for w in s.split()]
+
+
+BAD = re.compile(r"\b(review|reviews|reviewed|reaction|reacts?|retrospective|speedrun|speed ?run|tas|remake|remaster(ed)?|reboot|reimagined|4k|8k|unreal|ue5|fan ?made|fan ?film|mod|mods|rom ?hack|hack|hacked|tier list|ranking|ranked|top \d+|versus|comparison|compared|explained|lore|history of|documentary|unboxing|tutorial|guide|tips|cheats?|glitch(es)?|creepypasta|avgn|angry video|nerd|switch|ps4|ps5|xbox one|series x|series s|steam deck|emulat\w*|retroarch|mister|everdrive|analogue|let'?s ?play|lets ?play|livestream|live stream|stream|soundtrack|ost|theme song|remix|cover|piano|guitar|orchestra|parody|meme|ytp|sfm|cosplay|plush|toy|toys|lego|minecraft|roblox|fortnite|mugen|randomizer|challenge|no damage|world record|wr|with commentary|commentary by|podcast|interview|behind the scenes|making of|developer|dev diary|switch online|virtual console|nso|mini|classic edition|collection|anthology|compilation|all commercials|every commercial|commercials|ads|movie|film|cartoon|anime|episode|tribute|honest|pitch meeting|cinemassacre|gamegrumps|game grumps|vinesauce|playthrough part|part \d+|pt\.? ?\d+|ep\.? ?\d+|#\d+)\b", re.I)
+FOREIGN = re.compile(r"\b(japan|japanese|jpn|jp|cm|german|deutsch|espa[nñ]ol|spanish|french|fran[cç]ais|italian|italiano|brasil|portugu\w*|russian|korean|polski|nederlands|uk advert|pal)\b|[^\x00-\x7f\u2010-\u2027\u2122\u00ae\u00e9]", re.I)
+KIND = [('ad', re.compile(r"\b(commercial|tv ?ad|tv spot|advert|advertisement|ad)\b", re.I)), ('at', re.compile(r"\battract\b", re.I)),
+        ('tr', re.compile(r"\b(trailer|teaser|promo|preview|reveal|e3)\b", re.I)), ('gp', re.compile(r"\b(gameplay|longplay|playthrough|walkthrough|full game|no commentary|level 1|stage 1|world 1|intro|opening|title screen)\b", re.I))]
+DUR = {'ad': (8, 240), 'at': (20, 1500), 'tr': (20, 420), 'gp': (60, 40000)}
+KW = {'ad': 3.2, 'at': 2.9, 'tr': 2.6, 'gp': 1.6}
+
+
+def title_ok(gt, vt):
+    g = [w for w in norm(gt) if w not in STOP]
+    v = norm(vt)
+    if not g: return False
+    vs = set(v)
+    nums = [w for w in g if w.isdigit()]
+    if any(n not in vs for n in nums): return False
+    hit = sum(1 for w in g if w in vs)
+    if hit < max(1, math.ceil(len(g) * (0.75 if len(g) > 2 else 1.0))): return False
+    if g[0] not in vs: return False
+    last = max((i for i, w in enumerate(v) if w == g[-1]), default=-1)
+    if last >= 0 and last + 1 < len(v):
+        nx = v[last + 1]
+        if nx.isdigit() and 1 < int(nx) < 20 and nx not in g: return False
+    return True
+
+
+def score(c, gm, kind):
+    lo, hi = DUR[kind]
+    if not (lo <= c['dur'] <= hi): return None
+    t = c['t']
+    gw = set(norm(gm['l']))
+    tb = ' '.join(w for w in re.split(r'(\W+)', t) if w.lower() not in gw)
+    if BAD.search(tb): return None
+    if FOREIGN.search(t): return None
+    if not title_ok(gm['l'], t): return None
+    s = KW[kind] + math.log10(c['views'] + 10) * 0.55
+    tl = t.lower()
+    if gm.get('ps') and any(p.lower().split()[0] in tl for p in gm['ps'][:3]): s += 0.4
+    if gm['date'][:4] in t: s += 0.3
+    if kind == 'gp' and re.search(r'no commentary|longplay', tl): s += 0.6
+    if kind == 'gp' and re.search(r'\b(part|walkthrough)\b', tl): s -= 0.6
+    return s
+
+
+def kind_of(t, want):
+    for k, rx in KIND:
+        if rx.search(t): return k
+    return 'gp' if want == 'gp' else None
+
+
+def queries(gm):
+    t = gm['l']
+    p = gm['ps'][0] if gm.get('ps') else ''
+    pq = QP.get(p, p.lower())
+    y = int(gm['date'][:4])
+    q = [t + ' ' + pq + ' commercial']
+    if p == 'ARCADE': q.append(t + ' arcade attract mode')
+    elif y >= 1993: q.append(t + ' ' + pq + ' trailer')
+    q.append(t + ' ' + pq + ' gameplay')
+    return q
+
+
+EMB = {}
+
+
+def embok(vid):
+    if vid in EMB: return EMB[vid]
+    r = player(vid)
+    ok = bool(r) and r.get('status') == 'OK' and r.get('emb') is not False and r.get('us', 1) != 0
+    EMB[vid] = (ok, r.get('dur') or 0)
+    with LOCK: STAT['emb_ok' if ok else 'emb_bad'] += 1
+    return EMB[vid]
+
+
+def harvest_game(gm):
+    if left() < 600: return None
+    cands = {}
+    seen = set()
+    for qi, q in enumerate(queries(gm)):
+        want = 'gp' if 'gameplay' in q else 'ad' if 'commercial' in q else 'at' if 'attract' in q else 'tr'
+        res = search(q)
+        with LOCK: STAT['searches'] += 1
+        for c in res:
+            if c['vid'] in seen: continue
+            k = kind_of(c['t'], want)
+            if not k: continue
+            sc = score(c, gm, k)
+            if sc is None: continue
+            seen.add(c['vid'])
+            cands.setdefault(k, []).append((sc, c))
+        time.sleep(0.3 + random.random() * 0.5)
+        if qi == 1 and len(cands.get('ad', [])) + len(cands.get('tr', [])) + len(cands.get('at', [])) > 0 and cands.get('gp'): break
+    clips = []
+    for k in ('ad', 'at', 'tr', 'gp'):
+        n = 0
+        for sc, c in sorted(cands.get(k, []), key=lambda x: -x[0])[:4]:
+            ok, d = embok(c['vid'])
+            if not ok: continue
+            clips.append([c['vid'], k, d or c['dur'], c['t'][:90], c['views']])
+            n += 1
+            if n >= (2 if k == 'ad' else 1): break
+    with LOCK:
+        STAT['games_done'] += 1
+        STAT['games_with_clips' if clips else 'games_no_clips'] += 1
+        for x in clips: STAT['clip_' + x[1]] += 1
+    return clips
+
+
+CRX = re.compile(r"\b(commercials?|ads|adverts?|tv spots)\b", re.I)
+CGX = re.compile(r"\b(video ?games?|nintendo|sega|atari|arcade|playstation|snes|genesis|n64|gaming|game|coleco|intellivision|gameboy|game boy|dreamcast|xbox|gamecube)\b", re.I)
+
+
+def comps_for_year(y):
+    out = []
+    seen = set()
+    for q in ('%d video game commercials' % y, 'video game commercials %d' % y, '%d nintendo sega commercials' % y if 1986 <= y <= 1999 else '%d atari commercials' % y if y < 1986 else '%d playstation xbox commercials' % y):
+        for c in search(q):
+            t = c['t']
+            if c['vid'] in seen or not (240 <= c['dur'] <= 7200): continue
+            if not (CRX.search(t) and CGX.search(t)): continue
+            yrs = [int(x) for x in re.findall(r'\b(19[789]\d|200\d)\b', t)]
+            if y not in yrs or any(x > y for x in yrs): continue
+            if FOREIGN.search(t) or re.search(r'\b(review|reaction|remaster|4k|ai|upscale|toy|cereal|cartoon|movie|music)\b', t, re.I): continue
+            seen.add(c['vid'])
+            out.append((math.log10(c['views'] + 10), c))
+        time.sleep(0.5)
+    res = []
+    for sc, c in sorted(out, key=lambda x: -x[0])[:6]:
+        ok, d = embok(c['vid'])
+        if ok: res.append([c['vid'], y, d or c['dur'], c['t'][:90], c['views']])
+        if len(res) >= 4: break
+    return res
+
+
+GI = {}
+
+
+def main():
+    years = list(range(Y0, Y1 + 1)) if MODE != 'test' else [1985, 1991, 1998]
+    sel = []
+    for y in years:
+        G = games_for_year(y)
+        print('year', y, 'candidates', len(G), flush=True)
+        for g in G: GI[g['q']] = g
+        details(G)
+        keep = []
+        for g in G:
+            d, p = pick_date(g)
+            if not d or not (Y0 <= int(d[:4]) <= Y1): continue
+            if int(d[:4]) != y: continue
+            ps = []
+            for l in g.get('pl', []):
+                s = pshort(l)
+                if s and s not in ps: ps.append(s)
+            ps.sort(key=lambda s: PREF.index(s) if s in PREF else 99)
+            g['date'], g['prec'], g['ps'] = d, p, ps
+            keep.append(g)
+        keep.sort(key=lambda g: -g['sl'])
+        sel += keep[:kper(y)]
+        print('  kept', len(keep[:kper(y)]), flush=True)
+    random.seed(7)
+    order = sorted(sel, key=lambda g: -g['sl'])
+    print('games', len(order), flush=True)
+    res = {}
+    with ThreadPoolExecutor(THREADS) as ex:
+        for g, clips in zip(order, ex.map(harvest_game, order)):
+            if clips: res[g['q']] = clips
+    comps = []
+    for y in (years if MODE != 'test' else years[:1]):
+        if left() < 400: break
+        comps += comps_for_year(y)
+    games = []
+    for g in order:
+        if g['q'] not in res: continue
+        games.append([g['l'], g['date'], g['prec'], g['ps'][:4], g['sl'], res[g['q']], g['q'], sorted(set(g.get('ge', [])))[:4]])
+    games.sort(key=lambda x: x[1])
+    o = {'v': 1, 'made': datetime.date.today().isoformat(), 'games': games, 'comps': comps, 'stat': dict(STAT)}
+    if MODE == 'test':
+        print('stat', dict(STAT))
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with gzip.open(OUT, 'wt') as f: json.dump(o, f, separators=(',', ':'))
+    print('wrote', len(games), 'games', len(comps), 'comps', dict(STAT))
+
+
+if __name__ == '__main__':
+    main()
+    sys.stdout.flush()
+    os._exit(0)
