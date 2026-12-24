@@ -60,6 +60,14 @@ if [ -z "$XDG_RUNTIME_DIR" ] || [ ! -d "$XDG_RUNTIME_DIR" ] || [ ! -w "$XDG_RUNT
   XN=" xdg=$X"
 fi
 EXTRA="--disable-gpu-rasterization --disable-accelerated-2d-canvas --disable-accelerated-video-decode"
+CUR="$HOME/.cache/retrotv/cursors"
+CD="$CUR/default/cursors"
+if mkdir -p "$CD" 2>/dev/null; then
+  for n in default left_ptr arrow top_left_arrow pointer hand1 hand2 text xterm wait watch progress; do
+    printf 'Xcur\x10\x00\x00\x00\x00\x00\x01\x00\x01\x00\x00\x00\x02\x00\xfd\xff\x18\x00\x00\x00\x1c\x00\x00\x00\x24\x00\x00\x00\x02\x00\xfd\xff\x18\x00\x00\x00\x01\x00\x00\x00\x01\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00' > "$CD/$n" 2>/dev/null || true
+  done
+  export XCURSOR_PATH="$CUR" XCURSOR_THEME=default XCURSOR_SIZE=24
+fi
 export WLR_NO_HARDWARE_CURSORS=1
 export WLR_LIBINPUT_NO_DEVICES=1
 if [ "$N" -ge 2 ]; then export WLR_RENDERER=pixman; EXTRA="--disable-gpu --disable-gpu-compositing"; fi
