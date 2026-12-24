@@ -202,12 +202,11 @@ def details(G):
 def pick_date(g):
     ds = [d for d in g.get('ds', []) if re.match(r'^\d{4}-\d\d-\d\d$', d[0]) and int(d[0][:4]) >= 1970]
     if not ds: return None, 0
-    na = [d for d in ds if d[2] in NA]
-    nr = [d for d in ds if not d[2]]
-    pool = na or nr or ds
+    na = [d for d in ds if d[2] in NA or not d[2]]
+    pool = na or ds
     best = sorted(pool, key=lambda d: (d[0], -d[1]))
     d, p = best[0][0], best[0][1]
-    if not na and not nr: STAT['date_foreign'] += 1
+    if not na: STAT['date_foreign'] += 1
     y, m, dd = d.split('-')
     if p <= 9 or m == '00': return '%s-06-15' % y, 9
     if p == 10 or dd == '00': return '%s-%s-15' % (y, m), 10
@@ -224,29 +223,50 @@ def norm(s):
     return [ROMAN.get(w, w) for w in s.split()]
 
 
-BAD = re.compile(r"\b(review|reviews|reviewed|reaction|reacts?|retrospective|speedrun|speed ?run|tas|remake|remaster(ed)?|reboot|reimagined|4k|8k|unreal|ue5|fan ?made|fan ?film|mod|mods|rom ?hack|hack|hacked|tier list|ranking|ranked|top \d+|versus|comparison|compared|explained|lore|history of|documentary|unboxing|tutorial|guide|tips|cheats?|glitch(es)?|creepypasta|avgn|angry video|nerd|switch|ps4|ps5|xbox one|series x|series s|steam deck|emulat\w*|retroarch|mister|everdrive|analogue|let'?s ?play|lets ?play|livestream|live stream|stream|soundtrack|ost|theme song|remix|cover|piano|guitar|orchestra|parody|meme|ytp|sfm|cosplay|plush|toy|toys|lego|minecraft|roblox|fortnite|mugen|randomizer|challenge|no damage|world record|wr|with commentary|commentary by|podcast|interview|behind the scenes|making of|developer|dev diary|switch online|virtual console|nso|mini|classic edition|collection|anthology|compilation|all commercials|every commercial|commercials|ads|movie|film|cartoon|anime|episode|tribute|honest|pitch meeting|cinemassacre|gamegrumps|game grumps|vinesauce|playthrough part|part \d+|pt\.? ?\d+|ep\.? ?\d+|#\d+)\b", re.I)
-FOREIGN = re.compile(r"\b(japan|japanese|jpn|jp|cm|german|deutsch|espa[nñ]ol|spanish|french|fran[cç]ais|italian|italiano|brasil|portugu\w*|russian|korean|polski|nederlands|uk advert|pal)\b|[^\x00-\x7f\u2010-\u2027\u2122\u00ae\u00e9]", re.I)
+BAD = re.compile(r"\b(review|reviews|reviewed|reaction|reacts?|retrospective|speedrun|speed ?run|tas|remake|remaster(ed)?|reboot|reimagined|4k|8k|unreal|ue5|fan ?made|fan ?film|mod|mods|rom ?hack|hack|hacked|tier list|ranking|ranked|top \d+|versus|comparison|compared|explained|lore|history of|documentary|unboxing|tutorial|guide|tips|cheats?|glitch(es)?|creepypasta|avgn|angry video|nerd|switch|ps4|ps5|xbox one|series x|series s|steam deck|emulat\w*|retroarch|mister|everdrive|analogue|let'?s ?play|lets ?play|livestream|live stream|stream|soundtrack|ost|theme song|remix|cover|piano|guitar|orchestra|parody|meme|ytp|sfm|cosplay|plush|toy|toys|lego|minecraft|roblox|fortnite|mugen|randomizer|challenge|tiger|lcd|handheld|no damage|world record|wr|with commentary|commentary by|podcast|interview|behind the scenes|making of|developer|dev diary|switch online|virtual console|nso|mini|classic edition|collection|anthology|compilation|all commercials|every commercial|commercials|ads|movie|film|cartoon|anime|episode|tribute|honest|pitch meeting|cinemassacre|gamegrumps|game grumps|vinesauce|playthrough part|part \d+|pt\.? ?\d+|ep\.? ?\d+|#\d+)\b", re.I)
+FOREIGN = re.compile(r"\b(japan|japanese|jpn|jp|cm|uk|europe|european|aus|australia|australian|german|deutsch|espa[nñ]ol|spanish|french|fran[cç]ais|italian|italiano|brasil|portugu\w*|russian|korean|polski|nederlands|uk advert|pal)\b|[^\x00-\x7f\u2010-\u2027\u2122\u00ae\u00e9]", re.I)
 KIND = [('ad', re.compile(r"\b(commercial|tv ?ad|tv spot|advert|advertisement|ad)\b", re.I)), ('at', re.compile(r"\battract\b", re.I)),
         ('tr', re.compile(r"\b(trailer|teaser|promo|preview|reveal|e3)\b", re.I)), ('gp', re.compile(r"\b(gameplay|longplay|playthrough|walkthrough|full game|no commentary|level 1|stage 1|world 1|intro|opening|title screen)\b", re.I))]
 DUR = {'ad': (8, 240), 'at': (20, 1500), 'tr': (20, 420), 'gp': (60, 40000)}
 KW = {'ad': 3.2, 'at': 2.9, 'tr': 2.6, 'gp': 1.6}
 
 
-def title_ok(gt, vt):
-    g = [w for w in norm(gt) if w not in STOP]
+LEAD = set("""the official original classic retro vintage old legacy vs tv us usa american english
+nes snes famicom genesis mega drive sega nintendo atari arcade n64 ps1 psx playstation ps2 gamecube gcn xbox pc dos msdos ms amiga c64 commodore game boy gameboy gb gbc gba color advance
+dreamcast saturn turbografx engine neo geo entertainment system cd master mark lynx jaguar 3do coleco colecovision intellivision apple ii mac macintosh spectrum msx
+namco capcom konami taito williams midway irem data east snk hudson square enix ea sports activision epyx broderbund sierra lucasarts id software origin microprose atari games
+commercial commercials ad advert trailer teaser gameplay longplay playthrough walkthrough attract mode intro of a an for from 80s 90s 1980s 1990s game video retrospective""".split())
+TRAIL = set("""commercial commercials ad advert advertisement spot tv trailer teaser promo preview gameplay longplay playthrough walkthrough attract mode intro opening title screen complete full
+no commentary hd 60fps 50fps 30fps 1080p 720p 480p us usa ntsc version ver arcade game video original official e3 launch first look sneak peek cinematic reveal debut
+nes snes famicom genesis mega drive sega nintendo atari n64 ps1 psx playstation ps2 gamecube gcn xbox pc dos msdos ms amiga c64 commodore game boy gameboy gb gbc gba color advance dreamcast saturn
+turbografx engine neo geo super entertainment system cd master lynx jaguar 3do coleco colecovision intellivision apple mac macintosh spectrum msx windows 95 98
+for on from by the in with and part level stage world round area act zone chapter mission""".split())
+MODERN = re.compile(r"\b(wii|wiiware|wii u|3ds|2ds|vc|eshop|ps3|ps vita|vita|360|xbla|psn|steam|gog|ios|android|iphone|ipad|mobile|switch|nso|remaster\w*|remake|reboot|definitive|anniversary|hd collection|collection|reloaded|special edition|director'?s cut|vr)\b", re.I)
+
+
+def title_ok(gt, vt, year=None):
+    g = norm(gt)
     v = norm(vt)
-    if not g: return False
-    vs = set(v)
-    nums = [w for w in g if w.isdigit()]
-    if any(n not in vs for n in nums): return False
-    hit = sum(1 for w in g if w in vs)
-    if hit < max(1, math.ceil(len(g) * (0.75 if len(g) > 2 else 1.0))): return False
-    if g[0] not in vs: return False
-    last = max((i for i, w in enumerate(v) if w == g[-1]), default=-1)
-    if last >= 0 and last + 1 < len(v):
-        nx = v[last + 1]
-        if nx.isdigit() and 1 < int(nx) < 20 and nx not in g: return False
-    return True
+    gs = [w for w in g if w not in STOP]
+    if not gs or not v: return False
+    if gs[0] not in v: return False
+    for i0 in [i for i, w in enumerate(v) if w == g[0] or (g[0] in STOP and w == gs[0])]:
+        j = i0
+        ok = True
+        for w in g:
+            if j < len(v) and v[j] == w: j += 1
+            elif w in STOP: continue
+            else: ok = False; break
+        if not ok: continue
+        if any(not (x in LEAD or x.isdigit()) for x in v[:i0]): return False
+        if j < len(v):
+            nx = v[j]
+            if not (nx in TRAIL or (nx.isdigit() and len(nx) == 4) or (nx == '1' and not any(w.isdigit() for w in g))): return False
+        if year:
+            for y in re.findall(r'\b(19[789]\d|20[0-2]\d)\b', vt):
+                if int(y) > year + 1: return False
+        return True
+    return False
 
 
 def score(c, gm, kind):
@@ -257,7 +277,8 @@ def score(c, gm, kind):
     tb = re.sub(r'\s+', ' ', ''.join(w for w in re.split(r'(\W+)', t) if w.lower() not in gw))
     if BAD.search(tb): return None
     if FOREIGN.search(t): return None
-    if not title_ok(gm['l'], t): return None
+    if not title_ok(gm['l'], t, int(gm['date'][:4])): return None
+    if MODERN.search(tb): return None
     s = KW[kind] + math.log10(c['views'] + 10) * 0.55
     tl = t.lower()
     if gm.get('ps') and any(p.lower().split()[0] in tl for p in gm['ps'][:3]): s += 0.4
@@ -270,7 +291,7 @@ def score(c, gm, kind):
 def kind_of(t, want):
     for k, rx in KIND:
         if rx.search(t): return k
-    return 'gp' if want == 'gp' else None
+    return None
 
 
 def queries(gm):
@@ -358,6 +379,32 @@ def comps_for_year(y):
 
 
 GI = {}
+PLAUNCH = {'NES': 1985, 'SUPER NES': 1991, 'GENESIS': 1989, 'NINTENDO 64': 1996, 'PLAYSTATION': 1995, 'PLAYSTATION 2': 2000, 'GAMECUBE': 2001, 'XBOX': 2001, 'DREAMCAST': 1999, 'SATURN': 1995,
+           'GAME BOY': 1989, 'GAME BOY COLOR': 1998, 'GAME BOY ADVANCE': 2001, 'NINTENDO DS': 2004, 'PSP': 2005, 'TURBOGRAFX-16': 1989, 'SEGA CD': 1992, 'SEGA 32X': 1994, 'ATARI 2600': 1977,
+           'ATARI 5200': 1982, 'ATARI 7800': 1986, 'ATARI LYNX': 1989, 'ATARI JAGUAR': 1993, 'COLECOVISION': 1982, 'INTELLIVISION': 1979, 'MASTER SYSTEM': 1986, 'GAME GEAR': 1991, 'NEO GEO': 1990,
+           '3DO': 1993, 'VIRTUAL BOY': 1995, 'PC': 1981, 'MAC': 1984, 'AMIGA': 1985, 'COMMODORE 64': 1982, 'APPLE II': 1977, 'ATARI 800': 1979, 'ATARI ST': 1985, 'VECTREX': 1982, 'ODYSSEY 2': 1978,
+           'ZX SPECTRUM': 1982, 'MSX': 1983, 'AMSTRAD CPC': 1984, 'TRS-80': 1977, 'VIC-20': 1980, 'CD-I': 1991, 'N-GAGE': 2003, 'SG-1000': 1983, 'ARCADE': 1971}
+CPL = [(r'\b(snes|super nintendo|super nes|super famicom)\b', 'SUPER NES'), (r'\b(nes|famicom|nintendo entertainment)\b', 'NES'), (r'\b(genesis|mega ?drive)\b', 'GENESIS'),
+       (r'\b(n64|nintendo 64)\b', 'NINTENDO 64'), (r'\b(ps2|playstation 2)\b', 'PLAYSTATION 2'), (r'\b(ps1|psx|playstation)\b', 'PLAYSTATION'), (r'\b(gamecube|gcn)\b', 'GAMECUBE'),
+       (r'\bxbox\b', 'XBOX'), (r'\bdreamcast\b', 'DREAMCAST'), (r'\bsaturn\b', 'SATURN'), (r'\b(gba|game boy advance)\b', 'GAME BOY ADVANCE'), (r'\b(gbc|game boy color)\b', 'GAME BOY COLOR'),
+       (r'\b(game ?boy|gb)\b', 'GAME BOY'), (r'\b(turbografx|pc engine)\b', 'TURBOGRAFX-16'), (r'\b(sega cd|mega cd)\b', 'SEGA CD'), (r'\bmaster system\b', 'MASTER SYSTEM'),
+       (r'\bgame gear\b', 'GAME GEAR'), (r'\b(atari 2600|2600)\b', 'ATARI 2600'), (r'\bcolecovision\b', 'COLECOVISION'), (r'\bintellivision\b', 'INTELLIVISION'),
+       (r'\b(arcade|attract)\b', 'ARCADE'), (r'\b(c64|commodore 64)\b', 'COMMODORE 64'), (r'\bamiga\b', 'AMIGA'), (r'\b(pc|dos|ms-dos|windows)\b', 'PC'), (r'\bneo ?geo\b', 'NEO GEO')]
+
+
+def fixplat(g, clips):
+    y = int(g['date'][:4])
+    ps = [p for p in g.get('ps', []) if PLAUNCH.get(p, 0) <= y + 1]
+    cnt = collections.Counter()
+    for c in clips:
+        for rx, p in CPL:
+            if re.search(rx, c[3], re.I) and PLAUNCH.get(p, 0) <= y + 1: cnt[p] += 1; break
+    for p, _ in cnt.most_common():
+        if p in ps: ps.remove(p)
+        ps.insert(0, p) if p == cnt.most_common(1)[0][0] else ps.append(p)
+    return ps
+
+
 
 
 def main():
@@ -395,9 +442,19 @@ def main():
         if left() < 400: break
         comps += comps_for_year(y)
     games = []
+    byk = {}
     for g in order:
         if g['q'] not in res: continue
-        games.append([g['l'], g['date'], g['prec'], g['ps'][:4], g['sl'], res[g['q']], g['q'], sorted(set(g.get('ge', [])))[:4]])
+        k = ' '.join(norm(g['l']))
+        o = byk.get(k)
+        if o and abs(int(o[1][:4]) - int(g['date'][:4])) <= 2:
+            have = set(c[0] for c in o[5])
+            o[5] += [c for c in res[g['q']] if c[0] not in have]
+            STAT['dupe_merged'] += 1
+            continue
+        row = [g['l'], g['date'], g['prec'], fixplat(g, res[g['q']])[:4], g['sl'], res[g['q']], g['q'], sorted(set(g.get('ge', [])))[:4]]
+        byk[k] = row
+        games.append(row)
     games.sort(key=lambda x: x[1])
     o = {'v': 1, 'made': datetime.date.today().isoformat(), 'games': games, 'comps': comps, 'stat': dict(STAT)}
     if MODE == 'test':
