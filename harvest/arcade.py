@@ -290,10 +290,10 @@ EMB = {}
 
 def embok(vid):
     if vid in EMB: return EMB[vid]
-    r = player(vid)
-    ok = bool(r) and r.get('status') == 'OK' and r.get('emb') is not False and r.get('us', 1) != 0
-    EMB[vid] = (ok, r.get('dur') or 0)
-    with LOCK: STAT['emb_ok' if ok else 'emb_bad'] += 1
+    st, raw = http('https://www.youtube.com/oembed?format=json&url=' + urllib.parse.quote('https://www.youtube.com/watch?v=' + vid, safe=''), tries=3, timeout=15)
+    ok = st == 200
+    EMB[vid] = (ok, 0)
+    with LOCK: STAT['emb_ok' if ok else 'emb_%s' % st] += 1
     return EMB[vid]
 
 
