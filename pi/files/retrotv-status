@@ -159,7 +159,7 @@ def report():
     try: o['sec'] = audit()
     except Exception as e: o['sec'] = {'err': str(e)[:160]}
     return o
-PG = {'seen': 0, 'lb': 0, 'lp': 0, 'p': None, 's': '', 'q': {}, 'ever': 0, 'since': time.time(), 'f': None, 'lf': 0, 'hasf': 0}
+PG = {'seen': 0, 'lb': 0, 'lp': 0, 'p': None, 's': '', 'q': {}, 'ever': 0, 'since': time.time(), 'f': None, 'lf': 0, 'hasf': 0, 'lv': 0}
 HB = {'w': time.time(), 'b': time.time()}
 NET = {'bad': 0, 'step': 0}
 HL = '/var/lib/retrotv/health.log'
@@ -179,6 +179,7 @@ def pagebeat(q):
         if fr != PG['f']: PG['lf'] = now
         PG['f'] = fr
     PG['lb'] = now; PG['p'] = p; PG['s'] = src
+    if g('v') != '0' or g('m') != 'video' or g('on') == '0' or g('in') != 'TV' or not PG.get('lv'): PG['lv'] = now
     PG['q'] = {'on': g('on'), 'k': g('k'), 'in': g('in'), 'm': g('m'), 'pz': g('pz')}
 def pagetrouble():
     now = time.time()
@@ -187,6 +188,7 @@ def pagetrouble():
         return ''
     if now - PG['lb'] > 300: return 'page stopped checking in'
     if PG['hasf'] and now - PG['lf'] > 180: return 'screen frozen'
+    if PG.get('lv') and now - PG['lv'] > 120 and now - PG['lb'] < 90: return 'black picture'
     q = PG['q']
     if q.get('on') == '1' and q.get('k') == 'v' and q.get('in') == 'TV' and q.get('m') == 'video' and now - PG['lp'] > 600:
         if not netinfo().get('inet'): return ''
@@ -331,7 +333,7 @@ def restart_tv(why):
     rs.append(now); st['rs'] = rs
     os.makedirs(os.path.dirname(WD), exist_ok=True)
     open(WD, 'w').write(json.dumps(st))
-    PG.update({'seen': 0, 'lb': 0, 'lp': 0, 'p': None, 's': '', 'since': now, 'f': None, 'lf': 0, 'hasf': 0})
+    PG.update({'seen': 0, 'lb': 0, 'lp': 0, 'p': None, 's': '', 'since': now, 'f': None, 'lf': 0, 'hasf': 0, 'lv': 0})
     if len(rs) >= 3 and reboot('after %d page restarts: %s' % (len(rs), why)): return
     wdlog('restart tv: ' + why); hlog('restart tv: ' + why)
     subprocess.run(['systemctl', 'restart', 'retrotv.service'])
@@ -431,7 +433,7 @@ def applyloop():
             stale = not PG['lb'] or now - PG['lb'] > 300
             if idle or stale or now - first > 600:
                 wdlog('restart tv: apply update'); hlog('restart tv: apply update')
-                PG.update({'seen': 0, 'lb': 0, 'lp': 0, 'p': None, 's': '', 'since': now, 'f': None, 'lf': 0, 'hasf': 0})
+                PG.update({'seen': 0, 'lb': 0, 'lp': 0, 'p': None, 's': '', 'since': now, 'f': None, 'lf': 0, 'hasf': 0, 'lv': 0})
                 subprocess.run(['systemctl', 'restart', 'retrotv.service'])
                 first = None
                 time.sleep(120)
@@ -475,7 +477,7 @@ def cmdloop():
                     wdlog('remote command: ' + a)
                     if a == 'update': sh('systemctl', 'start', '--no-block', 'retrotv-update.service', t=20)
                     elif a == 'restart_tv':
-                        PG.update({'seen': 0, 'lb': 0, 'lp': 0, 'p': None, 's': '', 'since': now, 'f': None, 'lf': 0, 'hasf': 0})
+                        PG.update({'seen': 0, 'lb': 0, 'lp': 0, 'p': None, 's': '', 'since': now, 'f': None, 'lf': 0, 'hasf': 0, 'lv': 0})
                         sh('systemctl', 'restart', 'retrotv.service', t=60)
                     elif a == 'reboot': reboot('remote request')
                 if rows:
