@@ -181,13 +181,13 @@ def details(G):
     ids = [g['q'] for g in G]
     for i in range(0, len(ids), 120):
         vals = ' '.join('wd:' + x for x in ids[i:i + 120])
-        q = ('SELECT ?g ?d ?prec ?reg WHERE { VALUES ?g { %s } ?g p:P577 ?st. ?st psv:P577 ?v. ?v wikibase:timeValue ?d; wikibase:timePrecision ?prec. '
-             'OPTIONAL { ?st pq:P291 ?reg } }' % vals)
+        q = ('SELECT ?g ?d ?prec ?reg ?dpl WHERE { VALUES ?g { %s } ?g p:P577 ?st. ?st psv:P577 ?v. ?v wikibase:timeValue ?d; wikibase:timePrecision ?prec. '
+             'OPTIONAL { ?st pq:P291 ?reg } OPTIONAL { ?st pq:P400 ?dp. ?dp rdfs:label ?dpl. FILTER(lang(?dpl)="en") } }' % vals)
         for r in wd(q):
             g = qid(r['g']['value'])
             G2 = GI.get(g)
             if not G2: continue
-            G2.setdefault('ds', []).append((r['d']['value'][:10], int(r['prec']['value']), qid(r['reg']['value']) if 'reg' in r else ''))
+            G2.setdefault('ds', []).append((r['d']['value'][:10], int(r['prec']['value']), qid(r['reg']['value']) if 'reg' in r else '', pshort(r['dpl']['value']) if 'dpl' in r else ''))
         q = ('SELECT ?g ?pl WHERE { VALUES ?g { %s } ?g wdt:P400 ?p. ?p rdfs:label ?pl. FILTER(lang(?pl)="en") }' % vals)
         for r in wd(q):
             g = qid(r['g']['value'])
@@ -206,6 +206,11 @@ def pick_date(g):
     pool = na or ds
     best = sorted(pool, key=lambda d: (d[0], -d[1]))
     d, p = best[0][0], best[0][1]
+    g['dpl'] = best[0][3] if len(best[0]) > 3 else ''
+    fp = {}
+    for x in ds:
+        if len(x) > 3 and x[3]: fp[x[3]] = min(fp.get(x[3], '9999'), x[0])
+    g['fp'] = fp
     if not na: STAT['date_foreign'] += 1
     y, m, dd = d.split('-')
     if p <= 9 or m == '00': return '%s-06-15' % y, 9
@@ -223,7 +228,7 @@ def norm(s):
     return [ROMAN.get(w, w) for w in s.split()]
 
 
-BAD = re.compile(r"\b(review|reviews|reviewed|reaction|reacts?|retrospective|speedrun|speed ?run|tas|remake|remaster(ed)?|reboot|reimagined|4k|8k|unreal|ue5|fan ?made|fan ?film|mod|mods|rom ?hack|hack|hacked|tier list|ranking|ranked|top \d+|versus|comparison|compared|explained|lore|history of|documentary|unboxing|tutorial|guide|tips|cheats?|glitch(es)?|creepypasta|avgn|angry video|nerd|switch|ps4|ps5|xbox one|series x|series s|steam deck|emulat\w*|retroarch|mister|everdrive|analogue|let'?s ?play|lets ?play|livestream|live stream|stream|soundtrack|ost|theme song|remix|cover|piano|guitar|orchestra|parody|meme|ytp|sfm|cosplay|plush|toy|toys|lego|minecraft|roblox|fortnite|mugen|randomizer|challenge|tiger|lcd|handheld|upscal\w*|ai|game ?com|no damage|world record|wr|with commentary|commentary by|podcast|interview|behind the scenes|making of|developer|dev diary|switch online|virtual console|nso|mini|classic edition|collection|anthology|compilation|all commercials|every commercial|commercials|ads|movie|film|cartoon|anime|episode|tribute|honest|pitch meeting|cinemassacre|gamegrumps|game grumps|vinesauce|playthrough part|part \d+|pt\.? ?\d+|ep\.? ?\d+|#\d+)\b", re.I)
+BAD = re.compile(r"\b(review|reviews|reviewed|reaction|reacts?|retrospective|speedrun|speed ?run|tas|remake|remaster(ed)?|reboot|reimagined|4k|8k|unreal|ue5|fan ?made|fan ?film|mod|mods|rom ?hack|hack|hacked|tier list|ranking|ranked|top \d+|versus|comparison|compared|explained|lore|history of|documentary|unboxing|tutorial|guide|tips|cheats?|glitch(es)?|creepypasta|avgn|angry video|nerd|switch|ps4|ps5|xbox one|series x|series s|steam deck|emulat\w*|retroarch|mister|everdrive|analogue|let'?s ?play|lets ?play|livestream|live stream|stream|soundtrack|ost|theme song|remix|cover|piano|guitar|orchestra|parody|meme|ytp|sfm|cosplay|plush|toy|toys|lego|minecraft|roblox|fortnite|mugen|randomizer|challenge|tiger|lcd|handheld|music|upscal\w*|ai|game ?com|no damage|world record|wr|with commentary|commentary by|podcast|interview|behind the scenes|making of|developer|dev diary|switch online|virtual console|nso|mini|classic edition|collection|anthology|compilation|all commercials|every commercial|commercials|ads|movie|film|cartoon|anime|episode|tribute|honest|pitch meeting|cinemassacre|gamegrumps|game grumps|vinesauce|playthrough part|part \d+|pt\.? ?\d+|ep\.? ?\d+|#\d+)\b", re.I)
 FOREIGN = re.compile(r"\b(japan|japanese|jpn|jp|cm|famicom|uk|europe|european|aus|australia|australian|german|deutsch|espa[nñ]ol|spanish|french|fran[cç]ais|italian|italiano|brasil|portugu\w*|russian|korean|polski|nederlands|uk advert|pal)\b|[^\x00-\x7f\u2010-\u2027\u2122\u00ae\u00e9]", re.I)
 KIND = [('ad', re.compile(r"\b(commercial|tv ?ad|tv spot|advert|advertisement|ad)\b", re.I)), ('at', re.compile(r"\battract\b", re.I)),
         ('tr', re.compile(r"\b(trailer|teaser|promo|preview|reveal|e3)\b", re.I)), ('gp', re.compile(r"\b(gameplay|longplay|playthrough|walkthrough|full game|no commentary|level 1|stage 1|world 1|intro|opening|title screen)\b", re.I))]
@@ -379,20 +384,22 @@ def comps_for_year(y):
         for c in search(q):
             t = c['t']
             STAT['comp_seen'] += 1
-            if c['vid'] in seen or not (240 <= c['dur'] <= 7200): continue
+            if c['vid'] in seen or not (120 <= c['dur'] <= 7200): continue
             if not (CRX.search(t) and CGX.search(t)): continue
             yrs = [int(x) for x in re.findall(r'\b(19[789]\d|200\d)\b', t)]
             STAT['comp_dur'] += 1
-            if y not in yrs or any(x > y for x in yrs): continue
+            if not yrs or max(yrs) > Y1: continue
+            cyr = max(yrs)
             STAT['comp_year'] += 1
             if FOREIGN.search(t) or re.search(r'\b(review|reaction|remaster|4k|ai|upscale|toy|cereal|cartoon|movie|music)\b', t, re.I): continue
             seen.add(c['vid'])
+            c['cy'] = cyr
             out.append((math.log10(c['views'] + 10), c))
         time.sleep(0.5)
     res = []
     for sc, c in sorted(out, key=lambda x: -x[0])[:6]:
         ok, d = embok(c['vid'])
-        if ok: res.append([c['vid'], y, d or c['dur'], c['t'][:90], c['views']])
+        if ok: res.append([c['vid'], c['cy'], d or c['dur'], c['t'][:90], c['views']])
         if len(res) >= 4: break
     return res
 
@@ -443,16 +450,23 @@ def main():
             for l in g.get('pl', []):
                 s = pshort(l)
                 if s and s not in ps: ps.append(s)
+            ps = [x for x in ps if not g.get('fp', {}).get(x) or g['fp'][x][:4] <= str(int(d[:4]) + 1)]
             ps.sort(key=lambda s: PREF.index(s) if s in PREF else 99)
+            if g.get('dpl'):
+                if g['dpl'] in ps: ps.remove(g['dpl'])
+                ps.insert(0, g['dpl'])
+            if ps and ps[0] == 'ARCADE':
+                hp = [x for x in ps[1:] if not g.get('fp', {}).get(x) or g['fp'][x][:4] <= str(int(d[:4]) + 2)]
+                if hp: ps.remove(hp[0]); ps.insert(0, hp[0])
             g['date'], g['prec'], g['ps'] = d, p, ps
             keep.append(g)
         keep.sort(key=lambda g: -g['sl'])
         home = [g for g in keep if any(p != 'ARCADE' for p in g['ps'])]
         arc = [g for g in keep if g['ps'] and all(p == 'ARCADE' for p in g['ps'])]
         k = kper(y)
-        take = home[:k] + arc[:max(2, k // 8)]
+        take = home[:k] + arc[:max(2, k // 10)]
         sel += take
-        print('  kept', len(take), 'home', len(home[:k]), 'arcade', len(arc[:max(2, k // 8)]), flush=True)
+        print('  kept', len(take), 'home', len(home[:k]), 'arcade', len(arc[:max(2, k // 10)]), flush=True)
     random.seed(7)
     order = sorted(sel, key=lambda g: -g['sl'])
     print('games', len(order), flush=True)
@@ -461,9 +475,11 @@ def main():
         for g, clips in zip(order, ex.map(harvest_game, order)):
             if clips: res[g['q']] = clips
     comps = []
+    cs = set()
     for y in (years if MODE != 'test' else years[:1]):
         if left() < 400: break
-        comps += comps_for_year(y)
+        for c in comps_for_year(y):
+            if c[0] not in cs: cs.add(c[0]); comps.append(c)
     games = []
     byk = {}
     for g in order:
