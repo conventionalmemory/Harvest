@@ -450,6 +450,8 @@ def main():
             for l in g.get('pl', []):
                 s = pshort(l)
                 if s and s not in ps: ps.append(s)
+            for x in g.get('fp', {}):
+                if x and x not in ps: ps.append(x)
             ps = [x for x in ps if not g.get('fp', {}).get(x) or g['fp'][x][:4] <= str(int(d[:4]) + 1)]
             ps.sort(key=lambda s: PREF.index(s) if s in PREF else 99)
             if g.get('dpl'):
