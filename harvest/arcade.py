@@ -147,9 +147,9 @@ PMAP = [
     (r'trs-80|tandy', 'TRS-80'), (r'zx spectrum', 'ZX SPECTRUM'), (r'amstrad', 'AMSTRAD CPC'), (r'msx', 'MSX'), (r'3do', '3DO'), (r'cd-i', 'CD-I'),
     (r'n-gage', 'N-GAGE'), (r'linux', 'PC'),
 ]
-PREF = ['ARCADE', 'NES', 'SUPER NES', 'GENESIS', 'NINTENDO 64', 'PLAYSTATION', 'PLAYSTATION 2', 'GAMECUBE', 'XBOX', 'DREAMCAST', 'SATURN', 'GAME BOY', 'GAME BOY ADVANCE', 'GAME BOY COLOR',
-        'TURBOGRAFX-16', 'SEGA CD', 'ATARI 2600', 'COLECOVISION', 'INTELLIVISION', 'ATARI 5200', 'ATARI 7800', 'MASTER SYSTEM', 'GAME GEAR', 'NEO GEO', 'PC', 'COMMODORE 64', 'AMIGA',
-        'APPLE II', 'ATARI 800', 'MAC', '3DO', 'ATARI JAGUAR', 'ATARI LYNX', 'SEGA 32X', 'VIRTUAL BOY', 'NINTENDO DS', 'PSP', 'VECTREX', 'ODYSSEY 2']
+PREF = ['NES', 'SUPER NES', 'GENESIS', 'NINTENDO 64', 'PLAYSTATION', 'PLAYSTATION 2', 'GAMECUBE', 'XBOX', 'DREAMCAST', 'SATURN', 'PC', 'GAME BOY', 'GAME BOY ADVANCE', 'GAME BOY COLOR',
+        'TURBOGRAFX-16', 'SEGA CD', 'ATARI 2600', 'COLECOVISION', 'INTELLIVISION', 'ATARI 5200', 'ATARI 7800', 'MASTER SYSTEM', 'GAME GEAR', 'COMMODORE 64', 'AMIGA', 'APPLE II', 'MAC',
+        'ATARI 800', 'ATARI ST', '3DO', 'ATARI JAGUAR', 'ATARI LYNX', 'SEGA 32X', 'VIRTUAL BOY', 'NINTENDO DS', 'PSP', 'VECTREX', 'ODYSSEY 2', 'NEO GEO', 'ARCADE']
 QP = {'SUPER NES': 'snes', 'NINTENDO 64': 'n64', 'PLAYSTATION': 'ps1', 'PLAYSTATION 2': 'ps2', 'GAME BOY ADVANCE': 'gba', 'TURBOGRAFX-16': 'turbografx', 'COMMODORE 64': 'c64', 'ATARI 2600': 'atari 2600', 'PC': 'pc'}
 
 
@@ -162,7 +162,7 @@ def pshort(lbl):
 
 def kper(y):
     if MODE == 'test': return 5
-    return 45 if y < 1983 else 60 if y < 1988 else 80 if y < 1992 else 110
+    return 45 if y < 1983 else 65 if y < 1988 else 90 if y < 1992 else 125
 
 
 def games_for_year(y):
@@ -300,9 +300,12 @@ def queries(gm):
     p = gm['ps'][0] if gm.get('ps') else ''
     pq = QP.get(p, p.lower())
     y = int(gm['date'][:4])
+    if p == 'ARCADE': return [t + ' arcade attract mode', t + ' arcade commercial', t + ' arcade gameplay']
+    if p in ('PC', 'AMIGA', 'COMMODORE 64', 'APPLE II', 'MAC', 'ATARI ST', 'ATARI 800'):
+        dq = 'dos' if p == 'PC' and y < 1996 else pq
+        return [t + ' ' + dq + ' intro', t + ' trailer' if y >= 1993 else t + ' commercial', t + ' ' + dq + ' gameplay']
     q = [t + ' ' + pq + ' commercial']
-    if p == 'ARCADE': q.append(t + ' arcade attract mode')
-    elif y >= 1993: q.append(t + ' ' + pq + ' trailer')
+    if y >= 1993: q.append(t + ' ' + pq + ' trailer')
     q.append(t + ' ' + pq + ' gameplay')
     return q
 
@@ -324,7 +327,7 @@ def harvest_game(gm):
     cands = {}
     seen = set()
     for qi, q in enumerate(queries(gm)):
-        want = 'gp' if 'gameplay' in q else 'ad' if 'commercial' in q else 'at' if 'attract' in q else 'tr'
+        want = 'gp' if ('gameplay' in q or ' intro' in q) else 'ad' if 'commercial' in q else 'at' if 'attract' in q else 'tr'
         res = search(q)
         with LOCK: STAT['searches'] += 1
         for c in res:
@@ -337,6 +340,18 @@ def harvest_game(gm):
             cands.setdefault(k, []).append((sc, c))
         time.sleep(0.3 + random.random() * 0.5)
         if qi == 1 and len(cands.get('ad', [])) + len(cands.get('tr', [])) + len(cands.get('at', [])) > 0 and cands.get('gp'): break
+    if not cands and gm.get('ps') and gm['ps'][0] != 'ARCADE':
+        for q in (gm['l'] + ' ' + str(gm['date'][:4]) + ' commercial', gm['l'] + ' longplay'):
+            for c in search(q):
+                if c['vid'] in seen: continue
+                k = kind_of(c['t'], 'gp')
+                if not k: continue
+                sc = score(c, gm, k)
+                if sc is None: continue
+                seen.add(c['vid'])
+                cands.setdefault(k, []).append((sc, c))
+            with LOCK: STAT['searches'] += 1
+            time.sleep(0.4)
     clips = []
     for k in ('ad', 'at', 'tr', 'gp'):
         n = 0
@@ -432,8 +447,12 @@ def main():
             g['date'], g['prec'], g['ps'] = d, p, ps
             keep.append(g)
         keep.sort(key=lambda g: -g['sl'])
-        sel += keep[:kper(y)]
-        print('  kept', len(keep[:kper(y)]), flush=True)
+        home = [g for g in keep if any(p != 'ARCADE' for p in g['ps'])]
+        arc = [g for g in keep if g['ps'] and all(p == 'ARCADE' for p in g['ps'])]
+        k = kper(y)
+        take = home[:k] + arc[:max(2, k // 8)]
+        sel += take
+        print('  kept', len(take), 'home', len(home[:k]), 'arcade', len(arc[:max(2, k // 8)]), flush=True)
     random.seed(7)
     order = sorted(sel, key=lambda g: -g['sl'])
     print('games', len(order), flush=True)
