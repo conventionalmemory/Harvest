@@ -138,7 +138,7 @@ PMAP = [
     (r'nintendo 64', 'NINTENDO 64'), (r'gamecube', 'GAMECUBE'), (r'game boy advance', 'GAME BOY ADVANCE'), (r'game boy color', 'GAME BOY COLOR'),
     (r'^game boy$', 'GAME BOY'), (r'nintendo ds', 'NINTENDO DS'), (r'virtual boy', 'VIRTUAL BOY'), (r'sega cd|mega-cd|mega cd', 'SEGA CD'),
     (r'32x', 'SEGA 32X'), (r'mega drive|genesis', 'GENESIS'), (r'saturn', 'SATURN'), (r'dreamcast', 'DREAMCAST'), (r'master system|sega mark iii', 'MASTER SYSTEM'),
-    (r'game gear', 'GAME GEAR'), (r'sg-1000', 'SG-1000'), (r'^playstation$|^playstation \(console\)', 'PLAYSTATION'), (r'playstation 2', 'PLAYSTATION 2'),
+    (r'game gear', 'GAME GEAR'), (r'sg-1000', 'SG-1000'), (r'^playstation( 1| \(console\))?$|^ps1$|^psx$', 'PLAYSTATION'), (r'playstation 2', 'PLAYSTATION 2'),
     (r'playstation portable', 'PSP'), (r'xbox', 'XBOX'), (r'turbografx|pc engine', 'TURBOGRAFX-16'), (r'neo geo|neo-geo', 'NEO GEO'),
     (r'atari 2600', 'ATARI 2600'), (r'atari 5200', 'ATARI 5200'), (r'atari 7800', 'ATARI 7800'), (r'lynx', 'ATARI LYNX'), (r'jaguar', 'ATARI JAGUAR'),
     (r'atari st', 'ATARI ST'), (r'atari 8-bit|atari 400|atari 800', 'ATARI 800'), (r'colecovision', 'COLECOVISION'), (r'intellivision', 'INTELLIVISION'),
@@ -223,8 +223,8 @@ def norm(s):
     return [ROMAN.get(w, w) for w in s.split()]
 
 
-BAD = re.compile(r"\b(review|reviews|reviewed|reaction|reacts?|retrospective|speedrun|speed ?run|tas|remake|remaster(ed)?|reboot|reimagined|4k|8k|unreal|ue5|fan ?made|fan ?film|mod|mods|rom ?hack|hack|hacked|tier list|ranking|ranked|top \d+|versus|comparison|compared|explained|lore|history of|documentary|unboxing|tutorial|guide|tips|cheats?|glitch(es)?|creepypasta|avgn|angry video|nerd|switch|ps4|ps5|xbox one|series x|series s|steam deck|emulat\w*|retroarch|mister|everdrive|analogue|let'?s ?play|lets ?play|livestream|live stream|stream|soundtrack|ost|theme song|remix|cover|piano|guitar|orchestra|parody|meme|ytp|sfm|cosplay|plush|toy|toys|lego|minecraft|roblox|fortnite|mugen|randomizer|challenge|tiger|lcd|handheld|no damage|world record|wr|with commentary|commentary by|podcast|interview|behind the scenes|making of|developer|dev diary|switch online|virtual console|nso|mini|classic edition|collection|anthology|compilation|all commercials|every commercial|commercials|ads|movie|film|cartoon|anime|episode|tribute|honest|pitch meeting|cinemassacre|gamegrumps|game grumps|vinesauce|playthrough part|part \d+|pt\.? ?\d+|ep\.? ?\d+|#\d+)\b", re.I)
-FOREIGN = re.compile(r"\b(japan|japanese|jpn|jp|cm|uk|europe|european|aus|australia|australian|german|deutsch|espa[nñ]ol|spanish|french|fran[cç]ais|italian|italiano|brasil|portugu\w*|russian|korean|polski|nederlands|uk advert|pal)\b|[^\x00-\x7f\u2010-\u2027\u2122\u00ae\u00e9]", re.I)
+BAD = re.compile(r"\b(review|reviews|reviewed|reaction|reacts?|retrospective|speedrun|speed ?run|tas|remake|remaster(ed)?|reboot|reimagined|4k|8k|unreal|ue5|fan ?made|fan ?film|mod|mods|rom ?hack|hack|hacked|tier list|ranking|ranked|top \d+|versus|comparison|compared|explained|lore|history of|documentary|unboxing|tutorial|guide|tips|cheats?|glitch(es)?|creepypasta|avgn|angry video|nerd|switch|ps4|ps5|xbox one|series x|series s|steam deck|emulat\w*|retroarch|mister|everdrive|analogue|let'?s ?play|lets ?play|livestream|live stream|stream|soundtrack|ost|theme song|remix|cover|piano|guitar|orchestra|parody|meme|ytp|sfm|cosplay|plush|toy|toys|lego|minecraft|roblox|fortnite|mugen|randomizer|challenge|tiger|lcd|handheld|upscal\w*|ai|game ?com|no damage|world record|wr|with commentary|commentary by|podcast|interview|behind the scenes|making of|developer|dev diary|switch online|virtual console|nso|mini|classic edition|collection|anthology|compilation|all commercials|every commercial|commercials|ads|movie|film|cartoon|anime|episode|tribute|honest|pitch meeting|cinemassacre|gamegrumps|game grumps|vinesauce|playthrough part|part \d+|pt\.? ?\d+|ep\.? ?\d+|#\d+)\b", re.I)
+FOREIGN = re.compile(r"\b(japan|japanese|jpn|jp|cm|famicom|uk|europe|european|aus|australia|australian|german|deutsch|espa[nñ]ol|spanish|french|fran[cç]ais|italian|italiano|brasil|portugu\w*|russian|korean|polski|nederlands|uk advert|pal)\b|[^\x00-\x7f\u2010-\u2027\u2122\u00ae\u00e9]", re.I)
 KIND = [('ad', re.compile(r"\b(commercial|tv ?ad|tv spot|advert|advertisement|ad)\b", re.I)), ('at', re.compile(r"\battract\b", re.I)),
         ('tr', re.compile(r"\b(trailer|teaser|promo|preview|reveal|e3)\b", re.I)), ('gp', re.compile(r"\b(gameplay|longplay|playthrough|walkthrough|full game|no commentary|level 1|stage 1|world 1|intro|opening|title screen)\b", re.I))]
 DUR = {'ad': (8, 240), 'at': (20, 1500), 'tr': (20, 420), 'gp': (60, 40000)}
@@ -273,10 +273,11 @@ def score(c, gm, kind):
     lo, hi = DUR[kind]
     if not (lo <= c['dur'] <= hi): return None
     t = c['t']
-    gw = set(norm(gm['l']))
+    gw = set(w for w in norm(gm['l']) if not w.isdigit())
     tb = re.sub(r'\s+', ' ', ''.join(w for w in re.split(r'(\W+)', t) if w.lower() not in gw))
     if BAD.search(tb): return None
     if FOREIGN.search(t): return None
+    if kind in ('ad', 'tr') and re.search(r'\bmega ?(cd|drive)\b|super famicom|pc engine', t, re.I): return None
     if not title_ok(gm['l'], t, int(gm['date'][:4])): return None
     if MODERN.search(tb): return None
     s = KW[kind] + math.log10(c['views'] + 10) * 0.55
@@ -362,10 +363,13 @@ def comps_for_year(y):
     for q in ('%d video game commercials' % y, 'video game commercials %d' % y, '%d nintendo sega commercials' % y if 1986 <= y <= 1999 else '%d atari commercials' % y if y < 1986 else '%d playstation xbox commercials' % y):
         for c in search(q):
             t = c['t']
+            STAT['comp_seen'] += 1
             if c['vid'] in seen or not (240 <= c['dur'] <= 7200): continue
             if not (CRX.search(t) and CGX.search(t)): continue
             yrs = [int(x) for x in re.findall(r'\b(19[789]\d|200\d)\b', t)]
+            STAT['comp_dur'] += 1
             if y not in yrs or any(x > y for x in yrs): continue
+            STAT['comp_year'] += 1
             if FOREIGN.search(t) or re.search(r'\b(review|reaction|remaster|4k|ai|upscale|toy|cereal|cartoon|movie|music)\b', t, re.I): continue
             seen.add(c['vid'])
             out.append((math.log10(c['views'] + 10), c))
