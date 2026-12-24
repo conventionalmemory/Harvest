@@ -51,7 +51,7 @@ def status():
     m2 = re.search(r'MemAvailable:\s+(\d+)', mi)
     if m2: mem = int(m2.group(1)) // 1024
     up = rd('/proc/uptime', '0 0').split()[0]
-    return {'temp': round(int(t) / 1000, 1) if t and t.isdigit() else None, 'thr': (thr & 0x50005) if thr is not None else None, 'fan': fan(), 'wifi': wifi(), 'aud': (rdtv('/home/tv/.cache/retrotv/audio', '') or 'default')[:40], 'mem': mem, 'up': int(float(up)), 'img': rd('/etc/retrotv/version', '')}
+    return {'temp': round(int(t) / 1000, 1) if t and t.isdigit() else None, 'thr': (thr & 0x50005) if thr is not None else None, 'fan': fan(), 'wifi': wifi(), 'aud': (rdtv('/home/tv/.cache/retrotv/audio', '') or 'default')[:40], 'audtest': (rdtv('/home/tv/.cache/retrotv/audtest', '') or '')[:400], 'mem': mem, 'up': int(float(up)), 'img': rd('/etc/retrotv/version', '')}
 def netinfo():
     o = {'ssid': '', 'signal': None, 'ip': '', 'eth': False, 'inet': False}
     lk = run('iw', 'dev', 'wlan0', 'link')

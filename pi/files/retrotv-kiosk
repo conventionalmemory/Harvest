@@ -29,14 +29,17 @@ if [ -f "$B" ]; then
 fi
 [ -f "/usr/share/zoneinfo/$TZV" ] && export TZ="$TZV"
 amixer -q -c Headphones sset PCM 0dB unmute 2>/dev/null || amixer -q sset PCM 0dB unmute 2>/dev/null || true
+AT=""
 if [ -z "$DEV" ]; then
   if [ "$LEV" = "off" ]; then C="retrotv_raw retrotv_hw default"; else C="retrotv_dsp retrotv_raw retrotv_hw default"; fi
   for d in $C; do
-    if timeout 6 aplay -q -D "$d" -f S16_LE -r 48000 -c 2 -d 1 /dev/zero >/dev/null 2>&1; then DEV="$d"; break; fi
+    if AO=$(timeout 6 aplay -q -D "$d" -f S16_LE -r 48000 -c 2 -d 1 /dev/zero 2>&1); then DEV="$d"; break; fi
+    AT="$AT[$d] $(printf %s "$AO" | tr -d '\n' | cut -c1-160) "
   done
 fi
 echo "retrotv audio device: ${DEV:-default}"
 mkdir -p "$HOME/.cache/retrotv" && echo "${DEV:-default}" > "$HOME/.cache/retrotv/audio" || true
+printf %s "$AT" > "$HOME/.cache/retrotv/audtest" 2>/dev/null || true
 AUD=""
 [ -n "$DEV" ] && [ "$DEV" != "default" ] && AUD="--alsa-output-device=$DEV"
 export XKB_DEFAULT_LAYOUT=us
