@@ -431,10 +431,10 @@ def comps_for_year(y):
 
 SPC = [
     ('Starcade game show episode', 1982, r'starcade', 'show'), ('Starcade 1983 episode', 1983, r'starcade', 'show'),
-    ('Atari 2600 store demo video', 1981, r'demo|promo|dealer|store', 'inf'), ('Atari dealer demo tape', 1982, r'demo|dealer|promo', 'inf'),
-    ('Colecovision demo tape', 1982, r'demo|promo|dealer|store', 'inf'), ('Intellivision demo video', 1980, r'demo|promo', 'inf'),
-    ('Vectrex promo video', 1983, r'promo|demo|commercial', 'inf'), ('Atari 7800 promo video', 1986, r'promo|demo', 'inf'),
-    ('Sega Master System promo video', 1987, r'promo|demo|vhs', 'inf'), ('Nintendo NES promotional video', 1987, r'promo|vhs|video', 'inf'),
+    ('Atari 2600 store demo video', 1981, r'store demo|dealer|kiosk|promo\w*|sales|vhs|demo (video|tape|vhs|disc)|video tape', 'inf'), ('Atari dealer demo tape', 1982, r'store demo|dealer|kiosk|promo\w*|sales|vhs|demo (video|tape|vhs|disc)|video tape', 'inf'),
+    ('Colecovision demo tape', 1982, r'store demo|dealer|kiosk|promo\w*|sales|vhs|demo (video|tape|vhs|disc)|video tape', 'inf'), ('Intellivision demo video', 1980, r'store demo|dealer|kiosk|promo\w*|sales|vhs|demo (video|tape|vhs|disc)|video tape', 'inf'),
+    ('Vectrex promo video', 1983, r'store demo|dealer|kiosk|promo\w*|sales|vhs|demo (video|tape|vhs|disc)|video tape', 'inf'), ('Atari 7800 promo video', 1986, r'store demo|dealer|kiosk|promo\w*|sales|vhs|demo (video|tape|vhs|disc)|video tape', 'inf'),
+    ('Sega Master System promo video', 1987, r'store demo|dealer|kiosk|promo\w*|sales|vhs|demo (video|tape|vhs|disc)|video tape', 'inf'), ('Nintendo NES promotional video', 1987, r'promo|vhs|video', 'inf'),
     ('Nintendo Power VHS', 1990, r'nintendo power', 'inf'), ('Super Mario Bros 3 Nintendo Power video', 1990, r'nintendo power|vhs|strategy', 'inf'),
     ('Video Power Johnny Arcade episode', 1990, r'video power', 'show'), ('Nintendo World Championships 1990', 1990, r'world championship', 'show'),
     ('Nick Arcade episode', 1992, r'nick arcade', 'show'), ('GamePro TV episode', 1991, r'gamepro', 'show'),
@@ -443,18 +443,18 @@ SPC = [
     ('Philips CD-i infomercial', 1992, r'infomercial|promo|cd-i', 'inf'), ('3DO infomercial', 1994, r'infomercial|promo|3do', 'inf'),
     ('Atari Jaguar infomercial', 1994, r'infomercial|promo|jaguar', 'inf'), ('Donkey Kong Country Exposed', 1994, r'exposed', 'inf'),
     ('Star Fox Nintendo Power VHS', 1993, r'nintendo power|vhs|promo', 'inf'), ('Sega Channel promo video', 1994, r'sega channel', 'inf'),
-    ('Sega Saturn promo video 1995', 1995, r'promo|vhs|demo', 'inf'), ('Virtual Boy promo video', 1995, r'promo|vhs|demo', 'inf'),
-    ('PlayStation demo video 1995', 1995, r'promo|vhs|demo', 'inf'), ('Nintendo 64 promotional VHS', 1996, r'promo|vhs|video', 'inf'),
-    ('Nintendo 64 kiosk demo', 1996, r'kiosk|demo|store', 'inf'), ('Electric Playground episode', 1997, r'electric playground', 'show'),
-    ('Pokemon Nintendo Power VHS', 1998, r'nintendo power|vhs|promo', 'inf'), ('Game Boy Color promo video', 1998, r'promo|vhs|demo', 'inf'),
-    ('Sega Dreamcast promo video 1999', 1999, r'promo|vhs|demo', 'inf'), ('Judgment Day video game show 1999', 1999, r'judgment day', 'show'),
-    ('PlayStation 2 promo video 2000', 2000, r'promo|vhs|demo', 'inf'), ('Xbox promo VHS 2001', 2001, r'promo|vhs|demo', 'inf'),
-    ('Nintendo GameCube promo video 2001', 2001, r'promo|vhs|demo', 'inf'), ('Game Boy Advance promo video', 2001, r'promo|vhs|demo', 'inf'),
+    ('Sega Saturn promo video 1995', 1995, r'store demo|dealer|kiosk|promo\w*|sales|vhs|demo (video|tape|vhs|disc)|video tape', 'inf'), ('Virtual Boy promo video', 1995, r'store demo|dealer|kiosk|promo\w*|sales|vhs|demo (video|tape|vhs|disc)|video tape', 'inf'),
+    ('PlayStation demo video 1995', 1995, r'store demo|dealer|kiosk|promo\w*|sales|vhs|demo (video|tape|vhs|disc)|video tape', 'inf'), ('Nintendo 64 promotional VHS', 1996, r'promo|vhs|video', 'inf'),
+    ('Nintendo 64 kiosk demo', 1996, r'store demo|dealer|kiosk|promo\w*|sales|vhs|demo (video|tape|vhs|disc)|video tape', 'inf'), ('Electric Playground episode', 1997, r'electric playground', 'show'),
+    ('Pokemon Nintendo Power VHS', 1998, r'nintendo power|vhs|promo', 'inf'), ('Game Boy Color promo video', 1998, r'store demo|dealer|kiosk|promo\w*|sales|vhs|demo (video|tape|vhs|disc)|video tape', 'inf'),
+    ('Sega Dreamcast promo video 1999', 1999, r'store demo|dealer|kiosk|promo\w*|sales|vhs|demo (video|tape|vhs|disc)|video tape', 'inf'), ('Judgment Day video game show 1999', 1999, r'judgment day', 'show'),
+    ('PlayStation 2 promo video 2000', 2000, r'store demo|dealer|kiosk|promo\w*|sales|vhs|demo (video|tape|vhs|disc)|video tape', 'inf'), ('Xbox promo VHS 2001', 2001, r'store demo|dealer|kiosk|promo\w*|sales|vhs|demo (video|tape|vhs|disc)|video tape', 'inf'),
+    ('Nintendo GameCube promo video 2001', 2001, r'store demo|dealer|kiosk|promo\w*|sales|vhs|demo (video|tape|vhs|disc)|video tape', 'inf'), ('Game Boy Advance promo video', 2001, r'store demo|dealer|kiosk|promo\w*|sales|vhs|demo (video|tape|vhs|disc)|video tape', 'inf'),
     ('GameSpot TV episode', 2002, r'gamespot', 'show'), ('Cheat Pringles Gamer Cheat episode', 2003, r'cheat', 'show'),
     ('X-Play 2003 episode', 2003, r'x-?play', 'show'), ('Electronic Gaming Monthly video 1993', 1993, r'egm|electronic gaming', 'inf'),
     ('Sega Visions VHS', 1992, r'sega visions|vhs', 'inf'), ('Nintendo Super Power Supplies catalog video', 1993, r'nintendo|power', 'inf'),
 ]
-SPBAD = re.compile(r"\b(review|reaction|reacts?|remaster\w*|4k|ai|upscal\w*|cartoon|movie|film|music|blockbuster|parody|ytp|documentary|retrospective|history of|unboxing|let'?s ?play|podcast|tribute|switch|ps4|ps5|meme|compilation of fails|fan ?made|remake|speedrun|top \d+)\b", re.I)
+SPBAD = re.compile(r"\b(review|reaction|reacts?|remaster\w*|4k|ai|upscal\w*|cartoon|movie|film|music|blockbuster|parody|ytp|documentary|retrospective|history of|unboxing|let'?s ?play|podcast|tribute|switch|ps4|ps5|meme|compilation of fails|fan ?made|remake|speedrun|top \d+|party|demo ?scene|scene|homebrew|native|real hardware|on real|collection|cartridge|rom|emulat\w*|mister|everdrive|new game)\b", re.I)
 SPK = re.compile(r"\b(infomercial|promo|promotional|vhs|demo|dealer|sales video|in-?store|kiosk|special|exposed|episode|show|tv|tape)\b", re.I)
 
 
@@ -464,7 +464,7 @@ def specials():
     L = SPC if MODE != 'test' else SPC[:6]
     for yy in range(Y0, Y1 + 1):
         if MODE == 'test': break
-        L = L + [('%d video game infomercial' % yy, -yy, r'infomercial|promo', 'inf'), ('%d video game promo vhs' % yy, -yy, r'promo|vhs|promotional|demo', 'inf')]
+        L = L + [('%d video game infomercial' % yy, -yy, r'infomercial|promo', 'inf'), ('%d video game promo vhs' % yy, -yy, r'promo\w*|vhs|store demo|kiosk|sales', 'inf')]
     for q, y0, must, kind in L:
         if left() < 300: break
         strict = y0 < 0
