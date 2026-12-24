@@ -398,6 +398,32 @@ def watchdog():
             reboot('fails=%d chromium=%s' % (f, alive))
         except Exception as e:
             wdlog('watchdog error ' + str(e)[:120])
+APF = ['/usr/local/bin/retrotv-kiosk', '/etc/asound.conf', '/etc/chromium/policies/managed/retrotv.json', '/usr/local/share/retrotv/wait.html', '/etc/systemd/system/retrotv.service']
+def applyloop():
+    first = None
+    while True:
+        time.sleep(3)
+        try:
+            pid = (run('pgrep', '-o', '-x', 'cage') or '').split()
+            if not pid: first = None; continue
+            st = os.path.getmtime('/proc/' + pid[0])
+            nw = max([os.path.getmtime(f) for f in APF if os.path.exists(f)] or [0])
+            if nw <= st + 5: first = None; continue
+            now = time.time()
+            if first is None: first = now
+            if now - st < 120: continue
+            q = PG['q']
+            idle = q.get('on') == '0' or q.get('m') in ('guide', 'card', 'black', 'bars')
+            stale = not PG['lb'] or now - PG['lb'] > 300
+            if idle or stale or now - first > 600:
+                wdlog('restart tv: apply update'); hlog('restart tv: apply update')
+                PG.update({'seen': 0, 'lb': 0, 'lp': 0, 'p': None, 's': '', 'since': now, 'f': None, 'lf': 0, 'hasf': 0})
+                subprocess.run(['systemctl', 'restart', 'retrotv.service'])
+                first = None
+                time.sleep(120)
+        except Exception as e:
+            try: wdlog('applyloop error ' + str(e)[:100])
+            except Exception: pass
 def beacon():
     lastf, lasth = None, 0
     while True:
@@ -784,6 +810,7 @@ SRV = ThreadingHTTPServer(('127.0.0.1', 8765), H)
 threading.Thread(target=SRV.serve_forever, daemon=True).start()
 threading.Thread(target=watchdog, daemon=True).start()
 threading.Thread(target=beacon, daemon=True).start()
+threading.Thread(target=applyloop, daemon=True).start()
 notify('READY=1')
 while True:
     n = time.time()

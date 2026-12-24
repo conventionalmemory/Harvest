@@ -2,10 +2,9 @@
 Description=Check for Retro TV software updates
 
 [Timer]
-OnBootSec=10min
-OnCalendar=*-*-* 04:10:00
-RandomizedDelaySec=20min
-Persistent=true
+OnBootSec=90s
+OnUnitActiveSec=10min
+RandomizedDelaySec=30s
 
 [Install]
 WantedBy=timers.target
