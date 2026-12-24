@@ -1,6 +1,7 @@
 #!/bin/bash
 CODE=$(cat /etc/retrotv/tv-code 2>/dev/null)
-B=/boot/firmware/retrotv-settings.txt
+B=/etc/retrotv/settings.txt
+[ -r "$B" ] || B=/boot/firmware/retrotv-settings.txt
 if [ -f "$B" ]; then
   C=$(sed -n 's/^TV_CODE=//p' "$B" | tr -d '\r ' | tr 'a-z' 'A-Z')
   [ -n "$C" ] && CODE="$C"

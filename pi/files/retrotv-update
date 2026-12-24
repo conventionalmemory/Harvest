@@ -45,7 +45,11 @@ def put(path, data, mode):
     if not os.path.isdir(d): return False
     fd, tmp = tempfile.mkstemp(dir=d, prefix='.retrotv-')
     with os.fdopen(fd, 'wb') as f: f.write(data)
-    os.chmod(tmp, mode); os.chown(tmp, 0, 0); os.replace(tmp, path)
+    try:
+        os.chmod(tmp, mode); os.chown(tmp, 0, 0)
+    except OSError:
+        if not path.startswith('/boot/'): raise
+    os.replace(tmp, path)
     return True
 def main():
     if os.geteuid() != 0 or not os.path.exists(PUB): return
@@ -60,7 +64,7 @@ def main():
     v = int(M.get('v') or 0)
     try: cur = int(open(STATE).read().strip() or 0)
     except Exception: cur = 0
-    if v <= cur: return
+    if v < cur: return
     want = M.get('files') or {}
     changed, units, reload = [], set(), False
     for name, h in want.items():
@@ -70,10 +74,12 @@ def main():
         try: b = fetch(name)
         except Exception as e: log('fetch %s failed %s' % (name, str(e)[:80])); return
         if sha(b) != h: log('hash mismatch ' + name); return
+        if v == cur: log('repaired ' + name)
         for p, mode in dests: put(p, b, mode)
         changed.append(name)
         if unit == '-': reload = True
         elif unit: units.add(unit)
+    if v == cur and not changed: return
     if reload: subprocess.run(['systemctl', 'daemon-reload'])
     for u in sorted(units): subprocess.run(['systemctl', 'restart', u])
     os.makedirs(os.path.dirname(STATE), exist_ok=True)

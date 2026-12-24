@@ -9,6 +9,7 @@ After=getty@tty1.service
 
 [Service]
 Type=simple
+ExecStartPre=-+/usr/bin/install -m 0644 -o root -g root /boot/firmware/retrotv-settings.txt /etc/retrotv/settings.txt
 ExecStart=/usr/local/bin/retrotv-kiosk
 Restart=always
 RestartSec=4

@@ -1,7 +1,10 @@
 #!/usr/bin/python3
-import urllib.parse, json, os, re, socket, subprocess, threading, time, urllib.request
+import urllib.parse, collections, hashlib, json, os, pwd, re, shutil, socket, stat, subprocess, sys, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-ORIGINS = ('https://retrotvpi.conventionalmemory.io', 'https://retrotv.conventionalmemory.io', 'null')
+WEB = ('https://retrotvpi.conventionalmemory.io', 'https://retrotv.conventionalmemory.io')
+ORIGINS = WEB + ('null',)
+HOSTS = ('127.0.0.1:8765', 'localhost:8765')
+PEV = collections.deque(maxlen=80)
 def rd(p, d=None):
     try:
         with open(p) as f: return f.read().strip()
@@ -9,6 +12,19 @@ def rd(p, d=None):
 def run(*a, t=3):
     try: return subprocess.run(a, capture_output=True, text=True, timeout=t).stdout.strip()
     except Exception: return ''
+def tvuid():
+    try: return pwd.getpwnam('tv').pw_uid
+    except Exception: return None
+def rdtv(p, d=None, cap=2000000):
+    try:
+        fd = os.open(p, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except Exception: return d
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode) or st.st_uid not in (tvuid(), 0): return d
+        return os.read(fd, cap).decode('utf-8', 'replace').strip()
+    except Exception: return d
+    finally: os.close(fd)
 def fan():
     base = '/sys/class/thermal'
     try:
@@ -35,7 +51,7 @@ def status():
     m2 = re.search(r'MemAvailable:\s+(\d+)', mi)
     if m2: mem = int(m2.group(1)) // 1024
     up = rd('/proc/uptime', '0 0').split()[0]
-    return {'temp': round(int(t) / 1000, 1) if t and t.isdigit() else None, 'thr': (thr & 0x50005) if thr is not None else None, 'fan': fan(), 'wifi': wifi(), 'aud': rd('/home/tv/.cache/retrotv/audio', '') or 'default', 'mem': mem, 'up': int(float(up)), 'img': rd('/etc/retrotv/version', '')}
+    return {'temp': round(int(t) / 1000, 1) if t and t.isdigit() else None, 'thr': (thr & 0x50005) if thr is not None else None, 'fan': fan(), 'wifi': wifi(), 'aud': (rdtv('/home/tv/.cache/retrotv/audio', '') or 'default')[:40], 'mem': mem, 'up': int(float(up)), 'img': rd('/etc/retrotv/version', '')}
 def netinfo():
     o = {'ssid': '', 'signal': None, 'ip': '', 'eth': False, 'inet': False}
     lk = run('iw', 'dev', 'wlan0', 'link')
@@ -53,6 +69,12 @@ def netinfo():
         except Exception: pass
     return o
 class H(BaseHTTPRequestHandler):
+    def ok(self, pth):
+        if self.headers.get('Host', '') not in HOSTS: return False
+        o = self.headers.get('Origin')
+        if o is None: return True
+        if pth == '/net': return o in ORIGINS
+        return o in WEB
     def hdr(self):
         o = self.headers.get('Origin', '')
         if o in ORIGINS: self.send_header('Access-Control-Allow-Origin', o)
@@ -61,9 +83,19 @@ class H(BaseHTTPRequestHandler):
         self.send_header('Access-Control-Allow-Methods', 'GET')
         self.send_header('Cache-Control', 'no-store')
     def do_OPTIONS(self):
+        if self.headers.get('Host', '') not in HOSTS:
+            self.send_response(403); self.end_headers(); return
         self.send_response(204); self.hdr(); self.end_headers()
     def do_GET(self):
         pth = self.path.split('?')[0]
+        if not self.ok(pth):
+            self.send_response(403); self.end_headers(); return
+        if pth == '/ev':
+            try:
+                d = (urllib.parse.parse_qs(self.path.split('?', 1)[1] if '?' in self.path else '').get('d') or [''])[0][:1500]
+                if d: PEV.append(time.strftime('%H:%M:%S ') + d)
+            except Exception: pass
+            self.send_response(204); self.hdr(); self.end_headers(); return
         if pth == '/beat':
             try: pagebeat(urllib.parse.parse_qs(self.path.split('?', 1)[1] if '?' in self.path else ''))
             except Exception: pass
@@ -73,7 +105,6 @@ class H(BaseHTTPRequestHandler):
         b = json.dumps(status() if pth == '/status' else netinfo()).encode()
         self.send_response(200); self.hdr(); self.send_header('Content-Type', 'application/json'); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
     def log_message(self, *a): pass
-RB = 'https://samkpoezeriuurhyrrif.supabase.co/realtime/v1/api/broadcast'
 RK = 'sb_publishable_Bqq2ARWOinPrUQ6XegVb_A_BgdPx-XL'
 RD = 'https://samkpoezeriuurhyrrif.supabase.co/rest/v1/rpc/tv_diag_put'
 def code():
@@ -102,11 +133,11 @@ def report():
     o['chromium'] = run('chromium', '--version') or run('chromium-browser', '--version')
     lg = []
     for k in (0, 1):
-        t = rd('/home/tv/.cache/retrotv/kiosk-%d.log' % k, '') or ''
+        t = rdtv('/home/tv/.cache/retrotv/kiosk-%d.log' % k, '') or ''
         L = [x for x in t.splitlines() if x.strip()]
         lg.append(L[:2] + ['...'] + L[-22:] if len(L) > 26 else L)
     o['kiosk_log'] = [[x[:240] for x in L] for L in lg]
-    o['fails'] = rd('/tmp/retrotv-fails', '')
+    o['fails'] = (rdtv('/tmp/retrotv-fails', '') or '')[:40]
     o['linger'] = os.path.exists('/var/lib/systemd/linger/tv')
     n = time.time()
     o['page'] = {'beat_age': round(n - PG['lb']) if PG['lb'] else None, 'move_age': round(n - PG['lp']) if PG['lp'] else None, 'frame_age': round(n - PG['lf']) if PG['hasf'] and PG['lf'] else None, 'q': PG['q']}
@@ -122,6 +153,9 @@ def report():
     try:
         if time.time() - os.path.getmtime(CR) < 172800: o['crash'] = (rd(CR, '') or '').splitlines()[-120:]
     except Exception: pass
+    o['pev'] = [x[:1500] for x in list(PEV)[-60:]]
+    try: o['sec'] = audit()
+    except Exception as e: o['sec'] = {'err': str(e)[:160]}
     return o
 PG = {'seen': 0, 'lb': 0, 'lp': 0, 'p': None, 's': '', 'q': {}, 'ever': 0, 'since': time.time(), 'f': None, 'lf': 0, 'hasf': 0}
 HB = {'w': time.time(), 'b': time.time()}
@@ -255,11 +289,12 @@ def crashdump(why):
         o += [x[:220] for x in k if re.search(GPUX, x)][-40:] + [x[:220] for x in k[-25:]]
         o += ['== tv service'] + [x[:220] for x in run('journalctl', '-b', '--no-pager', '-o', 'short-iso', '-n', '30', '-u', 'retrotv.service', t=20).splitlines()]
         for n in ('kiosk-0.log', 'kiosk-1.log'):
-            o += ['== ' + n] + [x[:220] for x in (rd('/home/tv/.cache/retrotv/' + n, '') or '').splitlines()[-25:]]
+            o += ['== ' + n] + [x[:220] for x in (rdtv('/home/tv/.cache/retrotv/' + n, '') or '').splitlines()[-25:]]
         os.makedirs(os.path.dirname(CR), exist_ok=True)
         open(CR, 'w').write('\n'.join(o) + '\n')
     except Exception: pass
 def reboot(why):
+    if maint_busy(): return False
     try: st = json.loads(rd(WD, '') or '{}')
     except Exception: st = {}
     now = time.time()
@@ -329,6 +364,7 @@ def watchdog():
             if up < 420: continue
             lt = time.localtime()
             if lt.tm_hour == 4 and 45 <= lt.tm_min < 58 and up > 21600 and reboot('nightly refresh'): continue
+            if (lt.tm_hour == 3 and lt.tm_min >= 15 or lt.tm_hour == 4 and lt.tm_min < 40) and rd(MTD, '') != time.strftime('%Y-%m-%d'): maint_start()
             if not sw:
                 pc = run('pgrep', '-af', 'chromium')
                 q = PG['q']
@@ -343,7 +379,7 @@ def watchdog():
                 last_h = now
                 q = PG['q']
                 hlog('net=%d mem=%d beat=%s frame=%s move=%s m=%s on=%s temp=%s' % (0 if NET['bad'] else 1, mv, round(now - PG['lb']) if PG['lb'] else '-', round(now - PG['lf']) if PG['hasf'] and PG['lf'] else '-', round(now - PG['lp']) if PG['lp'] else '-', q.get('m', ''), q.get('on', ''), status().get('temp')))
-            try: f = int(rd('/tmp/retrotv-fails', '0') or 0)
+            try: f = int(rdtv('/tmp/retrotv-fails', '0') or 0)
             except Exception: f = 0
             alive = bool(run('pgrep', '-x', 'chromium'))
             if f < 6 and alive:
@@ -367,16 +403,12 @@ def beacon():
     while True:
         HB['b'] = time.time()
         up = float((rd('/proc/uptime', '0 0') or '0 0').split()[0])
-        f = rd('/tmp/retrotv-fails', '')
+        f = rdtv('/tmp/retrotv-fails', '')
         if up < 600 or f != lastf or time.time() - lasth >= 1800:
             try: v = report()
             except Exception as e: v = {'err': 'report failed ' + str(e)[:120]}
             HB['b'] = time.time()
             ok = False
-            try:
-                b = json.dumps({'messages': [{'topic': 'afterglow-diag', 'event': 'diag', 'payload': {'c': 'PI', 'k': 'pi', 'v': v}, 'private': False}]}).encode()
-                urllib.request.urlopen(urllib.request.Request(RB, data=b, headers={'apikey': RK, 'Content-Type': 'application/json'}), timeout=15).read()
-            except Exception: pass
             try:
                 b = json.dumps({'p': {'c': 'PI', 'k': 'pi', 'src': 'box', 'v': v}}).encode()
                 urllib.request.urlopen(urllib.request.Request(RD, data=b, headers={'apikey': RK, 'Content-Type': 'application/json'}), timeout=15).read()
@@ -393,10 +425,361 @@ def notify(m):
     try:
         s = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM); s.connect(a); s.sendall(m.encode()); s.close()
     except Exception: pass
+MTD = '/var/lib/retrotv/maint-day'
+MTL = '/var/lib/retrotv/maint.log'
+HDS = '/var/lib/retrotv/harden.json'
+QD = '/var/lib/retrotv/quarantine'
+LAN4 = '10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 224.0.0.0/4, 255.255.255.255'
+LAN6 = 'fc00::/7, fe80::/10, ff00::/8'
+SYSCTL = '''kernel.kptr_restrict = 2
+kernel.dmesg_restrict = 1
+kernel.unprivileged_bpf_disabled = 1
+net.core.bpf_jit_harden = 2
+kernel.yama.ptrace_scope = 1
+kernel.kexec_load_disabled = 1
+kernel.perf_event_paranoid = 3
+fs.suid_dumpable = 0
+fs.protected_symlinks = 1
+fs.protected_hardlinks = 1
+dev.tty.ldisc_autoload = 0
+net.ipv4.tcp_syncookies = 1
+net.ipv4.conf.all.rp_filter = 2
+net.ipv4.conf.default.rp_filter = 2
+net.ipv4.conf.all.accept_redirects = 0
+net.ipv4.conf.default.accept_redirects = 0
+net.ipv4.conf.all.secure_redirects = 0
+net.ipv4.conf.default.secure_redirects = 0
+net.ipv4.conf.all.send_redirects = 0
+net.ipv4.conf.default.send_redirects = 0
+net.ipv4.conf.all.accept_source_route = 0
+net.ipv4.conf.default.accept_source_route = 0
+net.ipv6.conf.all.accept_redirects = 0
+net.ipv6.conf.default.accept_redirects = 0
+net.ipv6.conf.all.accept_source_route = 0
+net.ipv6.conf.default.accept_source_route = 0
+net.ipv4.icmp_echo_ignore_broadcasts = 1
+net.ipv4.icmp_ignore_bogus_error_responses = 1
+'''
+UUC = '''#clear Unattended-Upgrade::Origins-Pattern;
+#clear Unattended-Upgrade::Package-Blacklist;
+Unattended-Upgrade::Origins-Pattern {
+  "origin=Debian,codename=${distro_codename}-security,label=Debian-Security";
+  "origin=Debian,codename=${distro_codename},label=Debian-Security";
+};
+Unattended-Upgrade::Package-Blacklist {
+  "linux-";
+  "raspi-firmware";
+  "raspberrypi-";
+  "rpi-eeprom";
+  "firmware-";
+  "libraspberrypi";
+};
+Unattended-Upgrade::Automatic-Reboot "false";
+Unattended-Upgrade::Remove-Unused-Dependencies "false";
+Unattended-Upgrade::Remove-New-Unused-Dependencies "false";
+Unattended-Upgrade::OnlyOnACPower "false";
+Unattended-Upgrade::Skip-Updates-On-Metered-Connections "false";
+Unattended-Upgrade::MinimalSteps "true";
+'''
+BROWSER = ('chromium', 'chromium-common', 'chromium-sandbox', 'chromium-l10n', 'chromium-driver', 'rpi-chromium-mods')
+OFF = ('avahi-daemon.socket', 'avahi-daemon.service', 'ModemManager.service', 'cups.socket', 'cups.service', 'cups-browsed.service', 'rpcbind.socket', 'rpcbind.service', 'triggerhappy.socket', 'triggerhappy.service', 'wayvnc.service', 'vncserver-x11-serviced.service')
+UOFF = ('rpi-connect.service', 'rpi-connect-wayvnc.service', 'rpi-connect-wayvnc-watcher.path')
+PP = ('/home/tv/.config/systemd', '/home/tv/.local/share/systemd', '/home/tv/.config/autostart', '/home/tv/.config/environment.d', '/home/tv/.pam_environment', '/var/spool/cron/crontabs', '/etc/cron.d', '/etc/systemd/user', '/etc/ld.so.preload')
+HS = {}
+def hload():
+    if not HS:
+        try: HS.update(json.loads(rd(HDS, '') or '{}'))
+        except Exception: pass
+        HS['_'] = 1
+    return HS
+def hsave():
+    try:
+        os.makedirs(os.path.dirname(HDS), exist_ok=True)
+        tmp = HDS + '.new'
+        open(tmp, 'w').write(json.dumps({k: v for k, v in HS.items() if k != '_'}))
+        os.replace(tmp, HDS)
+    except Exception: pass
+def sshon():
+    return run('systemctl', 'is-active', 'ssh.service', t=5) == 'active' or run('systemctl', 'is-active', 'ssh.socket', t=5) == 'active'
+def fwtext(ssh):
+    u = tvuid()
+    if u is None: return None
+    sl = ''
+    if ssh:
+        sl = ('    tcp dport 22 ip saddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } accept\n'
+              '    tcp dport 22 ip6 saddr { fc00::/7, fe80::/10 } accept\n')
+    return ('flush ruleset\n'
+            'table inet retrotv {\n'
+            '  chain input {\n'
+            '    type filter hook input priority filter; policy drop;\n'
+            '    iif "lo" accept\n'
+            '    ct state established,related accept\n'
+            '    ct state invalid drop\n'
+            '    meta l4proto ipv6-icmp accept\n'
+            '    meta l4proto icmp icmp type { echo-request, destination-unreachable, time-exceeded, parameter-problem } limit rate 20/second accept\n'
+            '    udp dport 68 accept\n'
+            '    ip6 saddr fe80::/10 udp dport 546 accept\n'
+            + sl +
+            '  }\n'
+            '  chain forward {\n'
+            '    type filter hook forward priority filter; policy drop;\n'
+            '  }\n'
+            '  chain output {\n'
+            '    type filter hook output priority filter; policy accept;\n'
+            '    oif "lo" accept\n'
+            '    meta skuid ' + str(u) + ' meta l4proto { tcp, udp } th dport 53 accept\n'
+            '    meta skuid ' + str(u) + ' ip daddr { ' + LAN4 + ' } reject\n'
+            '    meta skuid ' + str(u) + ' ip6 daddr { ' + LAN6 + ' } reject\n'
+            '  }\n'
+            '}\n')
+def net_tv():
+    try:
+        r = subprocess.run(['runuser', '-u', 'tv', '--', 'curl', '-sS', '-o', '/dev/null', '--max-time', '10', 'https://retrotvpi.conventionalmemory.io/'], capture_output=True, timeout=25)
+        return r.returncode == 0
+    except Exception: return False
+def firewall(H):
+    if time.time() - H.get('fwfail', 0) < 86400: return 'off after a failed check'
+    if not shutil.which('nft'): return 'waiting for nftables'
+    t = fwtext(sshon())
+    if not t: return 'no tv user'
+    want = hashlib.sha256(t.encode()).hexdigest()[:16]
+    live = subprocess.run(['nft', 'list', 'table', 'inet', 'retrotv'], capture_output=True, timeout=15).returncode == 0
+    if H.get('fwh') == want and live: return 'on'
+    tmp = '/etc/nftables.conf.retrotv'
+    open(tmp, 'w').write(t)
+    c = subprocess.run(['nft', '-c', '-f', tmp], capture_output=True, text=True, timeout=20)
+    if c.returncode != 0:
+        wdlog('firewall rules rejected ' + (c.stderr or '').strip()[:150]); return 'rules rejected'
+    if not netinfo().get('inet'): return 'waiting for network'
+    pre = net_tv()
+    a = subprocess.run(['nft', '-f', tmp], capture_output=True, text=True, timeout=20)
+    if a.returncode != 0:
+        wdlog('firewall load failed ' + (a.stderr or '').strip()[:150]); return 'load failed'
+    ok = False
+    for _ in range(6):
+        time.sleep(10)
+        if netinfo().get('inet') and (net_tv() or not pre): ok = True; break
+    if not ok:
+        subprocess.run(['nft', 'delete', 'table', 'inet', 'retrotv'], capture_output=True, timeout=15)
+        H['fwfail'] = time.time(); hsave()
+        wdlog('firewall removed: network check failed'); return 'removed after failed check'
+    if not os.path.exists('/etc/nftables.conf.orig') and os.path.exists('/etc/nftables.conf'):
+        shutil.copyfile('/etc/nftables.conf', '/etc/nftables.conf.orig')
+    os.replace(tmp, '/etc/nftables.conf')
+    os.chmod('/etc/nftables.conf', 0o644)
+    sh('systemctl', 'enable', 'nftables.service', t=60)
+    H['fwh'] = want; hsave()
+    wdlog('firewall on')
+    return 'on'
+def sshcfg():
+    if not os.path.exists('/usr/sbin/sshd'): return 'not installed'
+    if sshon():
+        c = 'PermitRootLogin no\nMaxAuthTries 3\nLoginGraceTime 20\nX11Forwarding no\nAllowAgentForwarding no\nPermitEmptyPasswords no\n'
+        f = '/etc/ssh/sshd_config.d/90-retrotv.conf'
+        if os.path.isdir('/etc/ssh/sshd_config.d') and put(f, c):
+            if subprocess.run(['/usr/sbin/sshd', '-t'], capture_output=True, timeout=20).returncode == 0:
+                sh('systemctl', 'reload', 'ssh.service'); wdlog('ssh tightened')
+            else:
+                os.remove(f)
+        return 'on, home network only'
+    if run('systemctl', 'is-enabled', 'ssh.service', t=5) != 'masked':
+        sh('systemctl', 'mask', 'ssh.service', 'ssh.socket', 'sshswitch.service', t=30); wdlog('ssh off')
+    return 'off'
+def services():
+    off = []
+    for u in OFF:
+        st = run('systemctl', 'show', '-p', 'LoadState', '--value', u, t=5)
+        if st == 'loaded':
+            sh('systemctl', 'disable', '--now', u, t=60); sh('systemctl', 'mask', u, t=30)
+            wdlog('turned off ' + u)
+        if st in ('loaded', 'masked'): off.append(u.split('.')[0])
+    for u in UOFF:
+        if os.path.exists('/usr/lib/systemd/user/' + u) and run('systemctl', '--global', 'is-enabled', u, t=5) != 'masked':
+            sh('systemctl', '--global', 'mask', u, t=30); wdlog('turned off ' + u)
+    if put('/etc/systemd/logind.conf.d/retrotv.conf', '[Login]\nNAutoVTs=0\nReserveVT=0\n'): wdlog('spare text consoles off from next restart')
+    if shutil.which('crontab') and put('/etc/cron.allow', 'root\n'): wdlog('scheduled jobs limited to system')
+    if shutil.which('at') and put('/etc/at.allow', 'root\n'): pass
+    g = run('id', '-nG', 'tv', t=5).split()
+    if 'netdev' in g:
+        sh('gpasswd', '-d', 'tv', 'netdev', t=20); wdlog('tv user removed from network admin group')
+    return sorted(set(off))
+def bootperm():
+    u = rd('/etc/systemd/system/retrotv.service', '') or ''
+    k = rd('/usr/local/bin/retrotv-kiosk', '') or ''
+    if '/etc/retrotv/settings.txt' not in u or '/etc/retrotv/settings.txt' not in k: return 'waiting for kiosk update'
+    if not os.path.exists('/etc/retrotv/settings.txt') and os.path.exists('/boot/firmware/retrotv-settings.txt'):
+        shutil.copyfile('/boot/firmware/retrotv-settings.txt', '/etc/retrotv/settings.txt'); os.chmod('/etc/retrotv/settings.txt', 0o644)
+    mounted = lambda: [l.split() for l in open('/proc/mounts') if len(l.split()) > 3 and l.split()[1] == '/boot/firmware']
+    mt = mounted()
+    if not mt: return 'not mounted'
+    if mt[0][2] != 'vfat': return 'not vfat'
+    live = 'fmask=0077' in mt[0][3]
+    txt = open('/etc/fstab').read()
+    lines = txt.split('\n')
+    hit = [i for i, l in enumerate(lines) if not l.strip().startswith('#') and len(l.split()) >= 4 and l.split()[1] == '/boot/firmware' and l.split()[2] == 'vfat']
+    if len(hit) != 1: return 'fstab not understood'
+    i = hit[0]
+    f = lines[i].split()
+    if 'fmask=0077' not in f[3]:
+        opts = ','.join([x for x in f[3].split(',') if x and not x.startswith(('fmask=', 'dmask=', 'umask=')) and x != 'quiet'] + ['fmask=0077', 'dmask=0077', 'quiet'])
+        nl = re.sub(r'^(\s*\S+\s+\S+\s+\S+\s+)\S+', lambda m: m.group(1) + opts, lines[i])
+        if len(nl.split()) != len(f) or nl.split()[3] != opts or nl.split()[:3] != f[:3]: return 'fstab not understood'
+        new = '\n'.join(lines[:i] + [nl] + lines[i + 1:])
+        if not os.path.exists('/etc/fstab.retrotv-bak'): shutil.copyfile('/etc/fstab', '/etc/fstab.retrotv-bak')
+        tmp = '/etc/fstab.retrotv-new'
+        with open(tmp, 'w') as fh:
+            fh.write(new); fh.flush(); os.fsync(fh.fileno())
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, '/etc/fstab')
+        sh('systemctl', 'daemon-reload', t=90)
+        wdlog('settings card readable by system only')
+    if not live:
+        sh('mount', '-o', 'remount,fmask=0077,dmask=0077,quiet', '/boot/firmware', t=20)
+        mt = mounted()
+        live = bool(mt) and 'fmask=0077' in mt[0][3]
+    return 'locked' if live else 'locked from next restart'
+def psig(q):
+    try:
+        st = os.lstat(q)
+        if stat.S_ISLNK(st.st_mode): return 'link:' + os.readlink(q)[:120]
+        return '%d:%d:%d' % (st.st_size, int(st.st_mtime), st.st_uid)
+    except Exception: return '?'
+def pscan():
+    out = {}
+    for b in PP:
+        if os.path.islink(b) or os.path.isfile(b): out[b] = psig(b); continue
+        if not os.path.isdir(b): continue
+        for r, ds, fs in os.walk(b, followlinks=False):
+            for n in fs + [d for d in ds if os.path.islink(os.path.join(r, d))]:
+                q = os.path.join(r, n); out[q] = psig(q)
+            if len(out) > 400: break
+    return out
+def persist(H):
+    now = pscan()
+    if 'pb' not in H:
+        H['pb'] = now; H['pnew'] = []; hsave(); return
+    base = H['pb']
+    new = [q for q, v in now.items() if base.get(q) != v]
+    if not new: return
+    tv = tvuid()
+    for q in new:
+        try:
+            st = os.lstat(q)
+            if tv is not None and st.st_uid == tv and q.startswith(('/home/tv/', '/var/spool/cron/crontabs/tv')):
+                os.makedirs(QD, mode=0o700, exist_ok=True)
+                d = os.path.join(QD, time.strftime('%Y%m%d%H%M%S-') + re.sub(r'[^A-Za-z0-9._-]', '_', q)[-120:])
+                shutil.move(q, d)
+                wdlog('quarantined ' + q[:120])
+                H['pnew'] = (H.get('pnew', []) + ['quarantined ' + q[:120]])[-20:]
+            else:
+                H['pnew'] = (H.get('pnew', []) + ['changed ' + q[:120]])[-20:]
+                base[q] = now[q]
+        except Exception: pass
+    H['pb'] = {**base, **{q: v for q, v in pscan().items() if q in base}}
+    hsave()
+def harden():
+    H = hload()
+    try:
+        if put('/etc/sysctl.d/90-retrotv.conf', SYSCTL) or not H.get('sys'):
+            sh('sysctl', '-e', '-q', '-p', '/etc/sysctl.d/90-retrotv.conf', t=30); H['sys'] = 1
+        H['sysst'] = 'on'
+    except Exception as e: H['sysst'] = 'error ' + str(e)[:80]
+    for k, f in (('offst', services), ('sshst', sshcfg), ('bootst', bootperm)):
+        try: H[k] = f()
+        except Exception as e: H[k] = 'error ' + str(e)[:80]
+    try: persist(H)
+    except Exception as e: H['pnew'] = (H.get('pnew', []) + ['scan error ' + str(e)[:80]])[-20:]
+    try: H['fwst'] = firewall(H)
+    except Exception as e: H['fwst'] = 'error ' + str(e)[:80]
+    hsave()
+def hardloop():
+    time.sleep(240)
+    while True:
+        try: harden()
+        except Exception as e: wdlog('harden error ' + str(e)[:120])
+        time.sleep(3600)
+def audit():
+    H = hload()
+    o = {k: H.get(k) for k in ('fwst', 'sshst', 'bootst', 'offst', 'sysst')}
+    o['pnew'] = H.get('pnew', [])
+    o['pbase'] = sorted(H.get('pb', {}))[:30]
+    o['listen'] = [re.sub(r'\s+', ' ', x)[:160] for x in run('ss', '-Htulpn', t=8).splitlines()[:20]]
+    pw = []
+    try:
+        for ln in open('/etc/shadow'):
+            f = ln.split(':')
+            if len(f) > 1 and f[1] and f[1][0] not in '!*': pw.append(f[0])
+    except Exception: pass
+    o['pwusers'] = pw
+    o['sudo'] = run('getent', 'group', 'sudo', t=5).split(':')[-1]
+    o['tvgroups'] = run('id', '-nG', 'tv', t=5)
+    o['kernel'] = os.uname().release
+    o['enabled'] = [x.split()[0] for x in run('systemctl', 'list-unit-files', '--state=enabled', '--no-legend', '--no-pager', t=15).splitlines() if x.split()][:60]
+    try: o['policy'] = hashlib.sha256(open('/etc/chromium/policies/managed/retrotv.json', 'rb').read()).hexdigest()[:12]
+    except Exception: o['policy'] = None
+    o['maint'] = (rd(MTL, '') or '').splitlines()[-14:]
+    o['upd'] = (rd('/var/lib/retrotv/update.log', '') or '').splitlines()[-4:]
+    return o
+def maint_busy():
+    return run('systemctl', 'is-active', 'retrotv-maint.service', t=5) in ('active', 'activating', 'deactivating', 'reloading')
+def maint_start():
+    if maint_busy(): return
+    put(MTD, time.strftime('%Y-%m-%d'))
+    sh('systemd-run', '--quiet', '--unit=retrotv-maint', '--collect', '-p', 'Nice=10', '-p', 'IOSchedulingClass=idle', '-p', 'RuntimeMaxSec=5400', '/usr/bin/python3', '/usr/local/bin/retrotv-status', '--maint', t=30)
+def mlog(m):
+    try:
+        os.makedirs(os.path.dirname(MTL), exist_ok=True)
+        t = (rd(MTL, '') or '').splitlines()[-200:]
+        t.append(time.strftime('%m-%d %H:%M ') + m)
+        open(MTL, 'w').write('\n'.join(t) + '\n')
+    except Exception: pass
+def mrun(a, t):
+    try:
+        r = subprocess.run(a, capture_output=True, text=True, timeout=t, env=dict(os.environ, DEBIAN_FRONTEND='noninteractive', NEEDRESTART_MODE='l', APT_LISTCHANGES_FRONTEND='none'))
+        return r.returncode, (r.stdout or '') + (r.stderr or '')
+    except Exception as e: return -1, str(e)
+def inst(p): return 'install ok installed' in run('dpkg-query', '-W', '-f=${Status}', p, t=20)
+def last(out): return (out.strip().splitlines() or [''])[-1].strip()[:160]
+def maint_run():
+    mlog('start')
+    try:
+        free = shutil.disk_usage('/').free // 1048576
+        if free < 700: mlog('skip: only %d MB free' % free); return
+        mrun(['dpkg', '--configure', '-a'], 900)
+        rc, out = mrun(['apt-get', 'update', '-q'], 900)
+        mlog('package lists rc=%d' % rc)
+        if rc != 0: mlog(last(out)); return
+        DO = ['-y', '-q', '--no-install-recommends', '-o', 'Dpkg::Options::=--force-confdef', '-o', 'Dpkg::Options::=--force-confold']
+        need = [p for p in ('nftables', 'unattended-upgrades') if not inst(p)]
+        if need:
+            rc, out = mrun(['apt-get', 'install'] + DO + need, 1800)
+            mlog('installed %s rc=%d %s' % (' '.join(need), rc, '' if rc == 0 else last(out)))
+        put('/etc/apt/apt.conf.d/20auto-upgrades', 'APT::Periodic::Update-Package-Lists "0";\nAPT::Periodic::Unattended-Upgrade "0";\n')
+        put('/etc/apt/apt.conf.d/99retrotv-upgrades', UUC)
+        if inst('unattended-upgrades'):
+            rc, out = mrun(['unattended-upgrade', '-v'], 3000)
+            ln = [x.strip() for x in out.splitlines() if re.search(r'(?i)packages that will be upgraded|all upgrades installed|no packages found|error|failed', x)]
+            mlog('security updates rc=%d %s' % (rc, ' | '.join(x[:120] for x in ln[-3:])))
+        cv = run('chromium', '--version', t=30)
+        bp = [p for p in BROWSER if inst(p)]
+        if bp:
+            rc, out = mrun(['apt-get', 'install', '--only-upgrade'] + DO + bp, 2400)
+            cv2 = run('chromium', '--version', t=30)
+            mlog('browser rc=%d %s' % (rc, cv2[:60]))
+            if cv2 and cv and cv2 != cv:
+                mlog('browser updated, restarting tv')
+                subprocess.run(['systemctl', 'restart', 'retrotv.service'])
+        rc, out = mrun(['apt-get', '-s', '-q', 'upgrade'], 600)
+        mlog('updates still waiting: %d' % len([x for x in out.splitlines() if x.startswith('Inst ')]))
+    except Exception as e: mlog('error ' + str(e)[:160])
+    mlog('done')
+if len(sys.argv) > 1 and sys.argv[1] == '--maint':
+    maint_run(); sys.exit(0)
 try: linger()
 except Exception: pass
 try: setup()
 except Exception: pass
+threading.Thread(target=hardloop, daemon=True).start()
 SRV = ThreadingHTTPServer(('127.0.0.1', 8765), H)
 threading.Thread(target=SRV.serve_forever, daemon=True).start()
 threading.Thread(target=watchdog, daemon=True).start()

@@ -1,4 +1,46 @@
 {
-  "LocalNetworkAccessAllowedForUrls": ["https://retrotvpi.conventionalmemory.io", "file:///*"],
-  "InsecurePrivateNetworkRequestsAllowedForUrls": ["https://retrotvpi.conventionalmemory.io", "file:///*"]
+  "LocalNetworkAccessAllowedForUrls": [
+    "https://retrotvpi.conventionalmemory.io",
+    "file:///*"
+  ],
+  "InsecurePrivateNetworkRequestsAllowedForUrls": [
+    "https://retrotvpi.conventionalmemory.io",
+    "file:///*"
+  ],
+  "DeveloperToolsAvailability": 2,
+  "RemoteDebuggingAllowed": false,
+  "DownloadRestrictions": 3,
+  "ExtensionInstallBlocklist": [
+    "*"
+  ],
+  "PasswordManagerEnabled": false,
+  "AutofillAddressEnabled": false,
+  "AutofillCreditCardEnabled": false,
+  "BrowserSignin": 0,
+  "SyncDisabled": true,
+  "BrowserGuestModeEnabled": false,
+  "BrowserAddPersonEnabled": false,
+  "BackgroundModeEnabled": false,
+  "PrintingEnabled": false,
+  "AllowFileSelectionDialogs": false,
+  "TranslateEnabled": false,
+  "MetricsReportingEnabled": false,
+  "SearchSuggestEnabled": false,
+  "SharedClipboardEnabled": false,
+  "AudioCaptureAllowed": false,
+  "VideoCaptureAllowed": false,
+  "ScreenCaptureAllowed": false,
+  "WebRtcIPHandling": "default_public_interface_only",
+  "DefaultNotificationsSetting": 2,
+  "DefaultGeolocationSetting": 2,
+  "DefaultPopupsSetting": 2,
+  "DefaultSensorsSetting": 2,
+  "DefaultWebUsbGuardSetting": 2,
+  "DefaultSerialGuardSetting": 2,
+  "DefaultWebHidGuardSetting": 2,
+  "DefaultWebBluetoothGuardSetting": 2,
+  "DefaultFileSystemReadGuardSetting": 2,
+  "DefaultFileSystemWriteGuardSetting": 2,
+  "DefaultLocalFontsSetting": 2,
+  "DefaultWindowManagementSetting": 2
 }
