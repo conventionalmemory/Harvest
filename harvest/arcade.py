@@ -2,7 +2,8 @@ import gzip, json, os, re, sys, time, random, threading, collections, math, date
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, 'catalog', 'arcade_test.json.gz' if os.environ.get('MODE') == 'test' else 'arcade.json.gz')
+PART = os.environ.get('PART', '')
+OUT = os.path.join(ROOT, 'catalog', ('arcade_part_%s_%s.json.gz' % (PART, os.environ.get('MODE', 'full'))) if PART else 'arcade_test.json.gz' if os.environ.get('MODE') == 'test' else 'arcade.json.gz')
 MODE = os.environ.get('MODE', 'full')
 THREADS = int(os.environ.get('THREADS', '8'))
 BUDGET = float(os.environ.get('BUDGET_MIN', '300')) * 60
@@ -13,6 +14,7 @@ WUA = 'ConventionalMemoryHarvest/1.0 (https://conventionalmemory.io; conventiona
 CTX = {'client': {'clientName': 'WEB', 'clientVersion': '2.20240620.05.00', 'hl': 'en', 'gl': 'US'}}
 STAT = collections.Counter()
 LOCK = threading.Lock()
+COOL = [0.0]
 
 
 def left():
@@ -41,7 +43,14 @@ def http(url, data=None, headers=None, tries=4, timeout=25, ua=UA):
 
 def inner(ep, body, tries=4):
     b = dict(body); b['context'] = CTX
-    st, raw = http('https://www.youtube.com/youtubei/v1/' + ep + '?prettyPrint=false', json.dumps(b).encode(), {'Content-Type': 'application/json', 'Origin': 'https://www.youtube.com', 'X-YouTube-Client-Name': '1', 'X-YouTube-Client-Version': CTX['client']['clientVersion']}, tries)
+    for a in range(3):
+        w = COOL[0] - time.time()
+        if w > 0: time.sleep(w + random.random() * 8)
+        st, raw = http('https://www.youtube.com/youtubei/v1/' + ep + '?prettyPrint=false', json.dumps(b).encode(), {'Content-Type': 'application/json', 'Origin': 'https://www.youtube.com', 'X-YouTube-Client-Name': '1', 'X-YouTube-Client-Version': CTX['client']['clientVersion']}, tries)
+        if st not in (403, 429): break
+        with LOCK:
+            STAT['cool'] += 1
+            COOL[0] = max(COOL[0], time.time() + 60 + 60 * a)
     with LOCK: STAT['yt_' + ep + '_' + str(st)] += 1
     if st != 200: return None
     try: return json.loads(raw)
@@ -162,7 +171,7 @@ def pshort(lbl):
 
 def kper(y):
     if MODE == 'test': return 5
-    return 45 if y < 1983 else 65 if y < 1988 else 90 if y < 1992 else 125
+    return 60 if y < 1983 else 90 if y < 1988 else 125 if y < 1992 else 170
 
 
 def games_for_year(y):
@@ -305,13 +314,19 @@ def queries(gm):
     p = gm['ps'][0] if gm.get('ps') else ''
     pq = QP.get(p, p.lower())
     y = int(gm['date'][:4])
-    if p == 'ARCADE': return [t + ' arcade attract mode', t + ' arcade commercial', t + ' arcade gameplay']
+    if p == 'ARCADE': return [t + ' arcade attract mode', t + ' arcade commercial', t + ' arcade gameplay', t + ' arcade longplay']
     if p in ('PC', 'AMIGA', 'COMMODORE 64', 'APPLE II', 'MAC', 'ATARI ST', 'ATARI 800'):
         dq = 'dos' if p == 'PC' and y < 1996 else pq
-        return [t + ' ' + dq + ' intro', t + ' trailer' if y >= 1993 else t + ' commercial', t + ' ' + dq + ' gameplay']
-    q = [t + ' ' + pq + ' commercial']
+        q = [t + ' ' + dq + ' intro', t + ' commercial', t + ' ' + dq + ' gameplay']
+        if y >= 1992: q.append(t + ' trailer')
+        q.append(t + ' ' + dq + ' longplay')
+        return q
+    q = [t + ' ' + pq + ' commercial', t + ' commercial ' + str(y)]
     if y >= 1993: q.append(t + ' ' + pq + ' trailer')
-    q.append(t + ' ' + pq + ' gameplay')
+    q += [t + ' ' + pq + ' gameplay', t + ' ' + pq + ' intro', t + ' ' + pq + ' longplay']
+    if len(gm.get('ps', [])) > 1 and gm['ps'][1] not in ('ARCADE', p):
+        p2 = gm['ps'][1]
+        q.append(t + ' ' + QP.get(p2, p2.lower()) + ' commercial')
     return q
 
 
@@ -343,8 +358,7 @@ def harvest_game(gm):
             if sc is None: continue
             seen.add(c['vid'])
             cands.setdefault(k, []).append((sc, c))
-        time.sleep(0.3 + random.random() * 0.5)
-        if qi == 1 and len(cands.get('ad', [])) + len(cands.get('tr', [])) + len(cands.get('at', [])) > 0 and cands.get('gp'): break
+        time.sleep(0.4 + random.random() * 0.8)
     if not cands and gm.get('ps') and gm['ps'][0] != 'ARCADE':
         for q in (gm['l'] + ' ' + str(gm['date'][:4]) + ' commercial', gm['l'] + ' longplay'):
             for c in search(q):
@@ -358,14 +372,18 @@ def harvest_game(gm):
             with LOCK: STAT['searches'] += 1
             time.sleep(0.4)
     clips = []
+    CAP = {'ad': 3, 'at': 1, 'tr': 2, 'gp': 3}
     for k in ('ad', 'at', 'tr', 'gp'):
         n = 0
-        for sc, c in sorted(cands.get(k, []), key=lambda x: -x[0])[:4]:
+        durs = []
+        for sc, c in sorted(cands.get(k, []), key=lambda x: -x[0])[:8]:
+            if k == 'ad' and any(abs(c['dur'] - x) <= 1 for x in durs) and len(cands.get(k, [])) > CAP[k] + 1: continue
             ok, d = embok(c['vid'])
             if not ok: continue
             clips.append([c['vid'], k, d or c['dur'], c['t'][:90], c['views']])
+            durs.append(c['dur'])
             n += 1
-            if n >= (2 if k == 'ad' else 1): break
+            if n >= CAP[k]: break
     with LOCK:
         STAT['games_done'] += 1
         STAT['games_with_clips' if clips else 'games_no_clips'] += 1
@@ -380,7 +398,14 @@ CGX = re.compile(r"\b(video ?games?|nintendo|sega|atari|arcade|playstation|snes|
 def comps_for_year(y):
     out = []
     seen = set()
-    for q in ('%d video game commercials' % y, 'video game commercials %d' % y, '%d nintendo sega commercials' % y if 1986 <= y <= 1999 else '%d atari commercials' % y if y < 1986 else '%d playstation xbox commercials' % y):
+    qs = ['%d video game commercials' % y, 'video game commercials %d' % y, '%d video game ads' % y, '%d toy commercials video games' % y]
+    if y < 1986: qs += ['%d atari commercials' % y, '%d coleco intellivision commercials' % y]
+    elif y < 1990: qs += ['%d nintendo commercials' % y, '%d nes commercials' % y]
+    elif y < 1995: qs += ['%d snes commercials' % y, '%d sega genesis commercials' % y]
+    elif y < 2000: qs += ['%d n64 commercials' % y, '%d playstation commercials' % y]
+    else: qs += ['%d ps2 commercials' % y, '%d gamecube xbox commercials' % y]
+    if MODE == 'test': qs = qs[:3]
+    for q in qs:
         for c in search(q):
             t = c['t']
             STAT['comp_seen'] += 1
@@ -397,11 +422,79 @@ def comps_for_year(y):
             out.append((math.log10(c['views'] + 10), c))
         time.sleep(0.5)
     res = []
-    for sc, c in sorted(out, key=lambda x: -x[0])[:6]:
+    for sc, c in sorted(out, key=lambda x: -x[0])[:16]:
         ok, d = embok(c['vid'])
         if ok: res.append([c['vid'], c['cy'], d or c['dur'], c['t'][:90], c['views']])
-        if len(res) >= 4: break
+        if len(res) >= 10: break
     return res
+
+
+SPC = [
+    ('Starcade game show episode', 1982, r'starcade', 'show'), ('Starcade 1983 episode', 1983, r'starcade', 'show'),
+    ('Atari 2600 store demo video', 1981, r'demo|promo|dealer|store', 'inf'), ('Atari dealer demo tape', 1982, r'demo|dealer|promo', 'inf'),
+    ('Colecovision demo tape', 1982, r'demo|promo|dealer|store', 'inf'), ('Intellivision demo video', 1980, r'demo|promo', 'inf'),
+    ('Vectrex promo video', 1983, r'promo|demo|commercial', 'inf'), ('Atari 7800 promo video', 1986, r'promo|demo', 'inf'),
+    ('Sega Master System promo video', 1987, r'promo|demo|vhs', 'inf'), ('Nintendo NES promotional video', 1987, r'promo|vhs|video', 'inf'),
+    ('Nintendo Power VHS', 1990, r'nintendo power', 'inf'), ('Super Mario Bros 3 Nintendo Power video', 1990, r'nintendo power|vhs|strategy', 'inf'),
+    ('Video Power Johnny Arcade episode', 1990, r'video power', 'show'), ('Nintendo World Championships 1990', 1990, r'world championship', 'show'),
+    ('Nick Arcade episode', 1992, r'nick arcade', 'show'), ('GamePro TV episode', 1991, r'gamepro', 'show'),
+    ('Super Nintendo promotional VHS 1991', 1991, r'promo|vhs|video', 'inf'), ('Sega Genesis promo VHS', 1990, r'promo|vhs|video', 'inf'),
+    ('Sonic the Hedgehog 2 promotional video', 1992, r'promo|vhs|video|special', 'inf'), ('Sega CD infomercial', 1993, r'infomercial|promo', 'inf'),
+    ('Philips CD-i infomercial', 1992, r'infomercial|promo|cd-i', 'inf'), ('3DO infomercial', 1994, r'infomercial|promo|3do', 'inf'),
+    ('Atari Jaguar infomercial', 1994, r'infomercial|promo|jaguar', 'inf'), ('Donkey Kong Country Exposed', 1994, r'exposed', 'inf'),
+    ('Star Fox Nintendo Power VHS', 1993, r'nintendo power|vhs|promo', 'inf'), ('Sega Channel promo video', 1994, r'sega channel', 'inf'),
+    ('Sega Saturn promo video 1995', 1995, r'promo|vhs|demo', 'inf'), ('Virtual Boy promo video', 1995, r'promo|vhs|demo', 'inf'),
+    ('PlayStation demo video 1995', 1995, r'promo|vhs|demo', 'inf'), ('Nintendo 64 promotional VHS', 1996, r'promo|vhs|video', 'inf'),
+    ('Nintendo 64 kiosk demo', 1996, r'kiosk|demo|store', 'inf'), ('Electric Playground episode', 1997, r'electric playground', 'show'),
+    ('Pokemon Nintendo Power VHS', 1998, r'nintendo power|vhs|promo', 'inf'), ('Game Boy Color promo video', 1998, r'promo|vhs|demo', 'inf'),
+    ('Sega Dreamcast promo video 1999', 1999, r'promo|vhs|demo', 'inf'), ('Judgment Day video game show 1999', 1999, r'judgment day', 'show'),
+    ('PlayStation 2 promo video 2000', 2000, r'promo|vhs|demo', 'inf'), ('Xbox promo VHS 2001', 2001, r'promo|vhs|demo', 'inf'),
+    ('Nintendo GameCube promo video 2001', 2001, r'promo|vhs|demo', 'inf'), ('Game Boy Advance promo video', 2001, r'promo|vhs|demo', 'inf'),
+    ('GameSpot TV episode', 2002, r'gamespot', 'show'), ('Cheat Pringles Gamer Cheat episode', 2003, r'cheat', 'show'),
+    ('X-Play 2003 episode', 2003, r'x-?play', 'show'), ('Electronic Gaming Monthly video 1993', 1993, r'egm|electronic gaming', 'inf'),
+    ('Sega Visions VHS', 1992, r'sega visions|vhs', 'inf'), ('Nintendo Super Power Supplies catalog video', 1993, r'nintendo|power', 'inf'),
+]
+SPBAD = re.compile(r"\b(review|reaction|reacts?|remaster\w*|4k|ai|upscal\w*|cartoon|movie|film|music|blockbuster|parody|ytp|documentary|retrospective|history of|unboxing|let'?s ?play|podcast|tribute|switch|ps4|ps5|meme|compilation of fails|fan ?made|remake|speedrun|top \d+)\b", re.I)
+SPK = re.compile(r"\b(infomercial|promo|promotional|vhs|demo|dealer|sales video|in-?store|kiosk|special|exposed|episode|show|tv|tape)\b", re.I)
+
+
+def specials():
+    out = []
+    seen = set()
+    L = SPC if MODE != 'test' else SPC[:6]
+    for yy in range(Y0, Y1 + 1):
+        if MODE == 'test': break
+        L = L + [('%d video game infomercial' % yy, -yy, r'infomercial|promo', 'inf'), ('%d video game promo vhs' % yy, -yy, r'promo|vhs|promotional|demo', 'inf')]
+    for q, y0, must, kind in L:
+        if left() < 300: break
+        strict = y0 < 0
+        y0 = abs(y0)
+        got = []
+        for c in search(q):
+            t = c['t']
+            with LOCK: STAT['sp_seen'] += 1
+            if c['vid'] in seen or not (150 <= c['dur'] <= 4200): continue
+            if not re.search(must, t, re.I) or not SPK.search(t): continue
+            if FOREIGN.search(t) or SPBAD.search(t): continue
+            if strict and not CGX.search(t): continue
+            yrs = [int(x) for x in re.findall(r'\b(19[789]\d|200\d)\b', t)]
+            if strict and not yrs: continue
+            if yrs and (max(yrs) > Y1 or max(yrs) < y0 - 2): continue
+            if any(int(x) > 2005 for x in re.findall(r'\b(20[1-9]\d)\b', t)): continue
+            cy = max(yrs) if yrs else y0
+            got.append((math.log10(c['views'] + 10), c, cy))
+        n = 0
+        for sc, c, cy in sorted(got, key=lambda x: -x[0]):
+            if c['vid'] in seen: continue
+            ok, d = embok(c['vid'])
+            if not ok: continue
+            seen.add(c['vid'])
+            out.append([c['vid'], cy, d or c['dur'], c['t'][:90], c['views'], kind])
+            with LOCK: STAT['sp_' + kind] += 1
+            n += 1
+            if n >= (4 if kind == 'show' else 3): break
+        time.sleep(0.5 + random.random())
+    return out
 
 
 GI = {}
@@ -434,7 +527,13 @@ def fixplat(g, clips):
 
 
 def main():
-    years = list(range(Y0, Y1 + 1)) if MODE != 'test' else [1985, 1991, 1998]
+    if os.environ.get('SPONLY'):
+        sp = specials()
+        os.makedirs(os.path.dirname(OUT), exist_ok=True)
+        with gzip.open(OUT, 'wt') as f: json.dump({'v': 1, 'made': datetime.date.today().isoformat(), 'games': [], 'comps': [], 'sp': sp, 'miss': [], 'stat': dict(STAT)}, f, separators=(',', ':'))
+        print('wrote specials', len(sp), dict(STAT))
+        return
+    years = list(range(Y0, Y1 + 1)) if MODE != 'test' else [y for y in (1985, 1991, 1998) if Y0 <= y <= Y1]
     sel = []
     for y in years:
         G = games_for_year(y)

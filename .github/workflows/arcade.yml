@@ -11,13 +11,42 @@ concurrency:
   group: arcade
   cancel-in-progress: false
 jobs:
-  arcade:
+  part:
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        span: ['1978-1984', '1985-1988', '1989-1991', '1992-1994', '1995-1996', '1997-1998', '1999-2000', '2001-2002', '2003-2004', 'sp']
     steps:
       - uses: actions/checkout@v4
-      - name: Harvest games and clips
-        run: MODE=${{ github.event.inputs.mode }} THREADS=10 BUDGET_MIN=320 python3 harvest/arcade.py
+      - name: Harvest
+        run: |
+          S="${{ matrix.span }}"
+          if [ "$S" = "sp" ]; then
+            MODE=${{ github.event.inputs.mode }} PART=sp SPONLY=1 THREADS=4 BUDGET_MIN=300 python3 harvest/arcade.py
+          else
+            MODE=${{ github.event.inputs.mode }} PART=${S%-*} Y0=${S%-*} Y1=${S#*-} THREADS=5 BUDGET_MIN=300 python3 harvest/arcade.py
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arcade-part-${{ matrix.span }}
+          path: catalog/arcade_part_*.json.gz
+          retention-days: 5
+  merge:
+    needs: part
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: arcade-part-*
+          path: parts
+          merge-multiple: true
+      - name: Merge
+        run: MODE=${{ github.event.inputs.mode }} python3 harvest/arcade_merge.py parts
       - name: Commit
         run: |
           git config user.name "Conventional Memory"
