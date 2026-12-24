@@ -245,7 +245,7 @@ TRAIL = set("""commercial commercials ad advert advertisement spot tv trailer te
 no commentary hd 60fps 50fps 30fps 1080p 720p 480p us usa ntsc version ver arcade game video original official e3 launch first look sneak peek cinematic reveal debut
 nes snes famicom genesis mega drive sega nintendo atari n64 ps1 psx playstation ps2 gamecube gcn xbox pc dos msdos ms amiga c64 commodore game boy gameboy gb gbc gba color advance dreamcast saturn
 turbografx engine neo geo super entertainment system cd master lynx jaguar 3do coleco colecovision intellivision apple mac macintosh spectrum msx windows 95 98
-for on from by part level stage world round area act zone chapter mission""".split())
+for on from by part level stage round area act zone chapter mission""".split())
 MODERN = re.compile(r"\b(wii|wiiware|wii u|3ds|2ds|vc|eshop|ps3|ps vita|vita|360|xbla|psn|steam|gog|ios|android|iphone|ipad|mobile|switch|nso|remaster\w*|remake|reboot|definitive|anniversary|hd collection|collection|reloaded|special edition|director'?s cut|vr)\b", re.I)
 
 
