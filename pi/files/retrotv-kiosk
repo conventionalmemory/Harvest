@@ -60,6 +60,9 @@ if [ -z "$XDG_RUNTIME_DIR" ] || [ ! -d "$XDG_RUNTIME_DIR" ] || [ ! -w "$XDG_RUNT
   XN=" xdg=$X"
 fi
 EXTRA="--disable-gpu-rasterization --disable-accelerated-2d-canvas --disable-accelerated-video-decode"
+CACHE="$XDG_RUNTIME_DIR/rtv-cache"
+mkdir -p "$CACHE" 2>/dev/null || CACHE=/tmp/rtv-cache-$(id -u)
+rm -rf "$PROF/Default/Cache" 2>/dev/null || true
 CUR="$HOME/.cache/retrotv/cursors"
 CD="$CUR/default/cursors"
 if mkdir -p "$CD" 2>/dev/null; then
@@ -75,4 +78,4 @@ if [ "$N" -ge 4 ]; then EXTRA="$EXTRA --disable-features=Vulkan,DefaultANGLEVulk
 echo "retrotv start attempt $((N + 1)) renderer=${WLR_RENDERER:-default} extra=$EXTRA$XN" > "$LOG"
 ( sleep 120; kill -0 $$ 2>/dev/null && echo 0 > "$F" ) &
 exec >>"$LOG" 2>&1
-exec /usr/bin/cage -s -- "$BIN" --kiosk --noerrdialogs --disable-infobars --no-first-run --disable-session-crashed-bubble --autoplay-policy=no-user-gesture-required --check-for-update-interval=31536000 --disable-features=Translate,MediaRouter,HardwareMediaKeyHandling,AudioServiceSandbox,LocalNetworkAccessChecks,PrivateNetworkAccessSendPreflights,PrivateNetworkAccessRespectPreflightResults --overscroll-history-navigation=0 --disable-pinch --ozone-platform=wayland --enable-features=OverlayScrollbar --user-data-dir="$PROF" --password-store=basic $EXTRA $AUD "file:///usr/local/share/retrotv/wait.html#$(printf %s "$URL" | sed 's/&/%26/g;s/?/%3F/g;s/=/%3D/g')"
+exec /usr/bin/cage -s -- "$BIN" --kiosk --noerrdialogs --disable-infobars --no-first-run --disable-session-crashed-bubble --autoplay-policy=no-user-gesture-required --check-for-update-interval=31536000 --disable-features=Translate,MediaRouter,HardwareMediaKeyHandling,AudioServiceSandbox,LocalNetworkAccessChecks,PrivateNetworkAccessSendPreflights,PrivateNetworkAccessRespectPreflightResults --overscroll-history-navigation=0 --disable-pinch --ozone-platform=wayland --enable-features=OverlayScrollbar --user-data-dir="$PROF" --disk-cache-dir="$CACHE" --disk-cache-size=104857600 --disable-component-update --no-default-browser-check --password-store=basic $EXTRA $AUD "file:///usr/local/share/retrotv/wait.html#$(printf %s "$URL" | sed 's/&/%26/g;s/?/%3F/g;s/=/%3D/g')"

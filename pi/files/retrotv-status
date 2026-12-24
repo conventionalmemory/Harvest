@@ -120,6 +120,8 @@ def report():
     n = netinfo()
     o['net'] = {'wifi': bool(n['ssid']), 'signal': n['signal'], 'eth': n['eth'], 'has_ip': bool(n['ip']), 'inet': n['inet']}
     o['procs'] = [re.sub(r'--user-data-dir=\S+', '', x)[:180] for x in run('pgrep', '-a', '-f', 'cage|chromium').splitlines()[:6]]
+    o['boot'] = run('systemd-analyze', 'time', t=15)[:300]
+    o['blame'] = [re.sub(r'\s+', ' ', x.strip())[:80] for x in run('systemd-analyze', 'blame', '--no-pager', t=20).splitlines()[:14]]
     o['journal'] = [x[:220] for x in run('journalctl', '-u', 'retrotv.service', '-b', '-n', '40', '--no-pager', '-o', 'short-monotonic').splitlines()[-40:]]
     try: o['lock'] = os.readlink('/home/tv/.config/retrotv-chromium/SingletonLock').split('-')[-1]
     except Exception: o['lock'] = None
@@ -252,6 +254,18 @@ def setup():
             with open(cf, 'a') as f: f.write('\n[all]\ndtoverlay=disable-bt\n')
             sh('systemctl', 'disable', 'hciuart'); sh('systemctl', 'disable', 'bluetooth')
             wdlog('bluetooth off from next restart')
+    except Exception: pass
+    try:
+        if os.path.isdir('/etc/cloud') and not os.path.exists('/etc/cloud/cloud-init.disabled'):
+            open('/etc/cloud/cloud-init.disabled', 'w').write('retrotv\n'); wdlog('cloud-init off from next restart')
+    except Exception: pass
+    try:
+        cl = '/boot/firmware/cmdline.txt'
+        t = (rd(cl, '') or '').strip()
+        if t and '\n' not in t and 'root=' in t and 'fsck.repair=' not in t:
+            tmp = cl + '.new'
+            with open(tmp, 'w') as f: f.write(t + ' fsck.repair=yes\n')
+            os.replace(tmp, cl); wdlog('automatic disk repair on boot turned on')
     except Exception: pass
     try:
         if put('/etc/modprobe.d/retrotv-wifi.conf', 'options brcmfmac roamoff=1\n'): wdlog('wifi chip roaming off from next restart')
@@ -508,7 +522,7 @@ Unattended-Upgrade::Skip-Updates-On-Metered-Connections "false";
 Unattended-Upgrade::MinimalSteps "true";
 '''
 BROWSER = ('chromium', 'chromium-common', 'chromium-sandbox', 'chromium-l10n', 'chromium-driver', 'rpi-chromium-mods')
-OFF = ('avahi-daemon.socket', 'avahi-daemon.service', 'ModemManager.service', 'cups.socket', 'cups.service', 'cups-browsed.service', 'rpcbind.socket', 'rpcbind.service', 'triggerhappy.socket', 'triggerhappy.service', 'wayvnc.service', 'vncserver-x11-serviced.service')
+OFF = ('udisks2.service', 'e2scrub_reap.service', 'NetworkManager-wait-online.service', 'cloud-init-local.service', 'cloud-init-main.service', 'cloud-init-network.service', 'cloud-config.service', 'cloud-final.service', 'cloud-init-hotplugd.socket', 'cloud-init.service', 'avahi-daemon.socket', 'avahi-daemon.service', 'ModemManager.service', 'cups.socket', 'cups.service', 'cups-browsed.service', 'rpcbind.socket', 'rpcbind.service', 'triggerhappy.socket', 'triggerhappy.service', 'wayvnc.service', 'vncserver-x11-serviced.service')
 UOFF = ('rpi-connect.service', 'rpi-connect-wayvnc.service', 'rpi-connect-wayvnc-watcher.path')
 PP = ('/home/tv/.config/systemd', '/home/tv/.local/share/systemd', '/home/tv/.config/autostart', '/home/tv/.config/environment.d', '/home/tv/.pam_environment', '/var/spool/cron/crontabs', '/etc/cron.d', '/etc/systemd/user', '/etc/ld.so.preload')
 HS = {}
