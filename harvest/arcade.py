@@ -201,6 +201,11 @@ def details(G):
         for r in wd(q):
             g = qid(r['g']['value'])
             if g in GI: GI[g].setdefault('pl', []).append(r['pl']['value'])
+        FT = 'wd:Q11424 wd:Q5398426 wd:Q506240 wd:Q202866 wd:Q581714 wd:Q24862 wd:Q1259759 wd:Q24856 wd:Q117467246 wd:Q63952888'
+        q = ('SELECT DISTINCT ?g WHERE { VALUES ?g { %s } { ?g rdfs:label ?l. FILTER(lang(?l)="en") ?f rdfs:label ?l. ?f wdt:P31 ?t. VALUES ?t { %s } } UNION { ?g wdt:P144 ?b. ?b wdt:P31 ?t. VALUES ?t { %s } } }' % (vals, FT, FT))
+        for r in wd(q):
+            g = qid(r['g']['value'])
+            if g in GI: GI[g]['mv'] = 1; STAT['movie_name'] += 1
         q = ('SELECT ?g ?gl WHERE { VALUES ?g { %s } ?g wdt:P136 ?x. ?x rdfs:label ?gl. FILTER(lang(?gl)="en") }' % vals)
         for r in wd(q):
             g = qid(r['g']['value'])
@@ -241,6 +246,8 @@ BAD = re.compile(r"\b(review|reviews|reviewed|reaction|reacts?|retrospective|spe
 FOREIGN = re.compile(r"\b(japan|japanese|jpn|jp|cm|famicom|uk|europe|european|aus|australia|australian|german|deutsch|espa[nñ]ol|spanish|french|fran[cç]ais|italian|italiano|brasil|portugu\w*|russian|korean|polski|nederlands|uk advert|pal)\b|[^\x00-\x7f\u2010-\u2027\u2122\u00ae\u00e9]", re.I)
 KIND = [('ad', re.compile(r"\b(commercial|tv ?ad|tv spot|advert|advertisement|ad)\b", re.I)), ('at', re.compile(r"\battract\b", re.I)),
         ('tr', re.compile(r"\b(trailer|teaser|promo|preview|reveal|e3)\b", re.I)), ('gp', re.compile(r"\b(gameplay|longplay|playthrough|walkthrough|full game|no commentary|level 1|stage 1|world 1|intro|opening|title screen)\b", re.I))]
+GCTX = re.compile(r"\b(video ?games?|videogames?|games?|gameplay|nes|snes|super nintendo|super nes|famicom|nintendo|sega|genesis|mega ?drive|n64|playstation|ps1|psx|psone|ps2|xbox|game ?cube|gcn|dreamcast|saturn|game ?boy|gba|gbc|atari|2600|5200|7800|lynx|jaguar|coleco|colecovision|intellivision|commodore|c64|amiga|ms-?dos|dos|pc|windows|cd-?rom|3do|neo ?geo|arcade|turbografx|turbo ?duo|sega cd|32x|game gear|master system|apple ii|macintosh|computer|software|cartridge|e3|ces|ects|konami|capcom|namco|taito|activision|electronic arts|ea sports|acclaim|ubi ?soft|eidos|square|squaresoft|enix|sierra|lucasarts|origin|microprose|interplay|blizzard|id software|epyx|broderbund|spectrum holobyte|accolade|tengen|ljn|thq|midway|williams|data east|irem|snk|hudson|working designs|psygnosis|ocean|virgin|sunsoft|jaleco|natsume|nintendo power|toys ?r ?us|funcoland|babbage|electronics boutique)\b", re.I)
+MOVX = re.compile(r"\b(netflix|hulu|disney\+|amazon prime|prime video|hbo|series|season|episode|paramount|pictures|movie|movies|film|films|in theaters|theatrical|box office|blu-?ray|dvd|starring|cast|director|official teaser|anime|cartoon|fox kids|kids wb|cbs|abc|nbc)\b", re.I)
 DUR = {'ad': (8, 240), 'at': (20, 1500), 'tr': (20, 420), 'gp': (60, 40000)}
 KW = {'ad': 3.2, 'at': 2.9, 'tr': 2.6, 'gp': 1.6}
 
@@ -294,6 +301,14 @@ def score(c, gm, kind):
     if kind in ('ad', 'tr') and re.search(r'\bmega ?(cd|drive)\b|super famicom|pc engine', t, re.I): return None
     if not title_ok(gm['l'], t, int(gm['date'][:4])): return None
     if MODERN.search(tb): return None
+    if kind in ('tr', 'ad'):
+        gy = int(gm['date'][:4])
+        gc = GCTX.search(tb)
+        if MOVX.search(tb): return None
+        if kind == 'tr' and gy < 1995 and re.search(r'\bofficial\b', t, re.I) and not gc: return None
+        if (gm.get('mv') or (kind == 'tr' and gy < 1993)) and not gc: return None
+        if gy < 2000 and c['views'] > 1500000 and not gc: return None
+        if kind == 'ad' and re.search(r'tv ?spot|trailer', t, re.I) and not gc: return None
     s = KW[kind] + math.log10(c['views'] + 10) * 0.55
     tl = t.lower()
     if gm.get('ps') and any(p.lower().split()[0] in tl for p in gm['ps'][:3]): s += 0.4
@@ -592,7 +607,7 @@ def main():
             o[5] += [c for c in res[g['q']] if c[0] not in have]
             STAT['dupe_merged'] += 1
             continue
-        row = [g['l'], g['date'], g['prec'], fixplat(g, res[g['q']])[:4], g['sl'], res[g['q']], g['q'], sorted(set(g.get('ge', [])))[:4]]
+        row = [g['l'], g['date'], g['prec'], fixplat(g, res[g['q']])[:4], g['sl'], res[g['q']], g['q'], sorted(set(g.get('ge', [])))[:4], g.get('mv', 0)]
         byk[k] = row
         games.append(row)
     games.sort(key=lambda x: x[1])

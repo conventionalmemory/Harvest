@@ -36,6 +36,9 @@ for p in files:
             h[5] += add
             stat['clips_added'] = stat.get('clips_added', 0) + len(add)
             if len(g) > 7 and len(h) > 7 and not h[7]: h[7] = g[7]
+            if len(g) > 8:
+                while len(h) < 9: h.append(0)
+                h[8] = g[8]
         else:
             games.append(g)
             if len(g) > 6 and g[6]: byq[g[6]] = g
