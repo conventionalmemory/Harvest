@@ -1,0 +1,23 @@
+name: Arcade exact release dates
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: arcade
+  cancel-in-progress: false
+jobs:
+  dates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exact dates from Wikipedia
+        run: python3 harvest/arcade_dates.py
+      - name: Commit
+        run: |
+          git config user.name "Conventional Memory"
+          git config user.email "conventionalmemory@users.noreply.github.com"
+          git add catalog/arcade.json.gz
+          git commit -q -m "Arcade catalog: exact release dates" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push && break; sleep 10; done

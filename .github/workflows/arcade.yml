@@ -47,6 +47,9 @@ jobs:
           merge-multiple: true
       - name: Merge
         run: MODE=${{ github.event.inputs.mode }} python3 harvest/arcade_merge.py parts
+      - name: Exact dates
+        if: github.event.inputs.mode == 'full'
+        run: python3 harvest/arcade_dates.py
       - name: Commit
         run: |
           git config user.name "Conventional Memory"
