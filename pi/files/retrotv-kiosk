@@ -39,6 +39,13 @@ if [ -z "$DEV" ]; then
 fi
 echo "retrotv audio device: ${DEV:-default}"
 mkdir -p "$HOME/.cache/retrotv" && echo "${DEV:-default}" > "$HOME/.cache/retrotv/audio" || true
+if [ "$DEV" != "retrotv_dsp" ] && [ "$LEV" != "off" ] && [ ! -f /tmp/rtv-audiodiag ]; then
+  touch /tmp/rtv-audiodiag 2>/dev/null
+  for d in rtv_t1 rtv_t2 rtv_t3 rtv_t4 rtv_t5 retrotv_dsp; do
+    S0=$(date +%s%N); AO=$(timeout -s INT 5 aplay -v -D "$d" -f S16_LE -r 48000 -c 2 -d 1 /dev/zero 2>&1); RC=$?; S1=$(date +%s%N)
+    AT="$AT{$d rc=$RC ms=$(( (S1 - S0) / 1000000 )) $(printf %s "$AO" | tr -d '\n' | tail -c 120)} "
+  done
+fi
 printf %s "$AT" > "$HOME/.cache/retrotv/audtest" 2>/dev/null || true
 AUD=""
 [ -n "$DEV" ] && [ "$DEV" != "default" ] && AUD="--alsa-output-device=$DEV"
