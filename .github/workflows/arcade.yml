@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Harvest games and clips
-        run: MODE=${{ github.event.inputs.mode }} THREADS=8 BUDGET_MIN=320 python3 harvest/arcade.py
+        run: MODE=${{ github.event.inputs.mode }} THREADS=10 BUDGET_MIN=320 python3 harvest/arcade.py
       - name: Commit
         run: |
           git config user.name "Conventional Memory"

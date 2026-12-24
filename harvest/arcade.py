@@ -138,8 +138,8 @@ PMAP = [
     (r'nintendo 64', 'NINTENDO 64'), (r'gamecube', 'GAMECUBE'), (r'game boy advance', 'GAME BOY ADVANCE'), (r'game boy color', 'GAME BOY COLOR'),
     (r'^game boy$', 'GAME BOY'), (r'nintendo ds', 'NINTENDO DS'), (r'virtual boy', 'VIRTUAL BOY'), (r'sega cd|mega-cd|mega cd', 'SEGA CD'),
     (r'32x', 'SEGA 32X'), (r'mega drive|genesis', 'GENESIS'), (r'saturn', 'SATURN'), (r'dreamcast', 'DREAMCAST'), (r'master system|sega mark iii', 'MASTER SYSTEM'),
-    (r'game gear', 'GAME GEAR'), (r'sg-1000', 'SG-1000'), (r'^playstation( 1| \(console\))?$|^ps1$|^psx$', 'PLAYSTATION'), (r'playstation 2', 'PLAYSTATION 2'),
-    (r'playstation portable', 'PSP'), (r'xbox', 'XBOX'), (r'turbografx|pc engine', 'TURBOGRAFX-16'), (r'neo geo|neo-geo', 'NEO GEO'),
+    (r'game gear', 'GAME GEAR'), (r'sg-1000', 'SG-1000'), (r'playstation portable|playstation vita', 'PSP'), (r'playstation 2', 'PLAYSTATION 2'), (r'playstation [345]', ''),
+    (r'playstation|^ps1$|^psx$', 'PLAYSTATION'), (r'xbox', 'XBOX'), (r'turbografx|pc engine', 'TURBOGRAFX-16'), (r'neo geo|neo-geo', 'NEO GEO'),
     (r'atari 2600', 'ATARI 2600'), (r'atari 5200', 'ATARI 5200'), (r'atari 7800', 'ATARI 7800'), (r'lynx', 'ATARI LYNX'), (r'jaguar', 'ATARI JAGUAR'),
     (r'atari st', 'ATARI ST'), (r'atari 8-bit|atari 400|atari 800', 'ATARI 800'), (r'colecovision', 'COLECOVISION'), (r'intellivision', 'INTELLIVISION'),
     (r'vectrex', 'VECTREX'), (r'odyssey', 'ODYSSEY 2'), (r'commodore 64', 'COMMODORE 64'), (r'vic-20', 'VIC-20'), (r'amiga', 'AMIGA'),
@@ -245,7 +245,7 @@ TRAIL = set("""commercial commercials ad advert advertisement spot tv trailer te
 no commentary hd 60fps 50fps 30fps 1080p 720p 480p us usa ntsc version ver arcade game video original official e3 launch first look sneak peek cinematic reveal debut
 nes snes famicom genesis mega drive sega nintendo atari n64 ps1 psx playstation ps2 gamecube gcn xbox pc dos msdos ms amiga c64 commodore game boy gameboy gb gbc gba color advance dreamcast saturn
 turbografx engine neo geo super entertainment system cd master lynx jaguar 3do coleco colecovision intellivision apple mac macintosh spectrum msx windows 95 98
-for on from by the in with and part level stage world round area act zone chapter mission""".split())
+for on from by part level stage world round area act zone chapter mission""".split())
 MODERN = re.compile(r"\b(wii|wiiware|wii u|3ds|2ds|vc|eshop|ps3|ps vita|vita|360|xbla|psn|steam|gog|ios|android|iphone|ipad|mobile|switch|nso|remaster\w*|remake|reboot|definitive|anniversary|hd collection|collection|reloaded|special edition|director'?s cut|vr)\b", re.I)
 
 
@@ -266,9 +266,9 @@ def title_ok(gt, vt, year=None):
         if any(not (x in LEAD or x.isdigit()) for x in v[:i0]): return False
         if j < len(v):
             nx = v[j]
-            if not (nx in TRAIL or (nx.isdigit() and len(nx) == 4) or (nx == '1' and not any(w.isdigit() for w in g))): return False
+            if not (nx in TRAIL or (nx.isdigit() and len(nx) == 4 and 1970 <= int(nx) <= 2005) or (nx == '1' and not any(w.isdigit() for w in g))): return False
         if year:
-            for y in re.findall(r'\b(19[789]\d|20[0-2]\d)\b', vt):
+            for y in re.findall(r'\b(19[789]\d|20\d\d)\b', vt):
                 if int(y) > year + 1: return False
         return True
     return False
@@ -497,7 +497,8 @@ def main():
         byk[k] = row
         games.append(row)
     games.sort(key=lambda x: x[1])
-    o = {'v': 1, 'made': datetime.date.today().isoformat(), 'games': games, 'comps': comps, 'stat': dict(STAT)}
+    miss = [[g['l'], g['date'], g['sl']] for g in order if g['q'] not in res][:150]
+    o = {'v': 1, 'made': datetime.date.today().isoformat(), 'games': games, 'comps': comps, 'miss': miss, 'stat': dict(STAT)}
     if MODE == 'test':
         print('stat', dict(STAT))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
