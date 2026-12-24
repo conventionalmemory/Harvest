@@ -254,7 +254,7 @@ def score(c, gm, kind):
     if not (lo <= c['dur'] <= hi): return None
     t = c['t']
     gw = set(norm(gm['l']))
-    tb = ' '.join(w for w in re.split(r'(\W+)', t) if w.lower() not in gw)
+    tb = re.sub(r'\s+', ' ', ''.join(w for w in re.split(r'(\W+)', t) if w.lower() not in gw))
     if BAD.search(tb): return None
     if FOREIGN.search(t): return None
     if not title_ok(gm['l'], t): return None
