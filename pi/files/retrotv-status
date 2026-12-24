@@ -438,6 +438,51 @@ def applyloop():
         except Exception as e:
             try: wdlog('applyloop error ' + str(e)[:100])
             except Exception: pass
+CMDS = '/var/lib/retrotv/cmd.json'
+RB = 'https://samkpoezeriuurhyrrif.supabase.co'
+def cmdverify(payload, sig):
+    import base64, tempfile
+    try: sb = base64.b64decode(sig)
+    except Exception: return False
+    with tempfile.TemporaryDirectory() as d:
+        m, f = os.path.join(d, 'm'), os.path.join(d, 's')
+        open(m, 'wb').write(payload.encode()); open(f, 'wb').write(sb)
+        try: return subprocess.run(['openssl', 'pkeyutl', '-verify', '-pubin', '-inkey', '/usr/local/share/retrotv/update.pub', '-rawin', '-in', m, '-sigfile', f], capture_output=True, timeout=20).returncode == 0
+        except Exception: return False
+def cmdloop():
+    time.sleep(20)
+    try: st = json.loads(rd(CMDS, '') or '{}')
+    except Exception: st = {}
+    while True:
+        try:
+            c = code()
+            if re.match(r'^[A-Z2-9]{8}$', c or ''):
+                b = json.dumps({'p_code': c, 'p_after': int(st.get('id', 0))}).encode()
+                r = urllib.request.urlopen(urllib.request.Request(RB + '/rest/v1/rpc/tv_cmd_get', data=b, headers={'apikey': RK, 'Content-Type': 'application/json'}), timeout=15).read()
+                rows = json.loads(r or b'[]')
+                for row in rows[:5]:
+                    st['id'] = max(int(st.get('id', 0)), int(row['id']))
+                    ok = cmdverify(str(row.get('payload', '')), str(row.get('sig', '')))
+                    try: o = json.loads(row.get('payload') or '{}')
+                    except Exception: o = {}
+                    now = time.time()
+                    try: t = float(o.get('t') or 0)
+                    except Exception: t = 0
+                    if not ok or o.get('code') not in (c, '*') or abs(now - t) > 900 or t <= float(st.get('t', 0)):
+                        wdlog('remote command ignored'); continue
+                    st['t'] = t
+                    a = str(o.get('act', ''))[:20]
+                    wdlog('remote command: ' + a)
+                    if a == 'update': sh('systemctl', 'start', '--no-block', 'retrotv-update.service', t=20)
+                    elif a == 'restart_tv':
+                        PG.update({'seen': 0, 'lb': 0, 'lp': 0, 'p': None, 's': '', 'since': now, 'f': None, 'lf': 0, 'hasf': 0})
+                        sh('systemctl', 'restart', 'retrotv.service', t=60)
+                    elif a == 'reboot': reboot('remote request')
+                if rows:
+                    os.makedirs(os.path.dirname(CMDS), exist_ok=True)
+                    open(CMDS, 'w').write(json.dumps(st))
+        except Exception: pass
+        time.sleep(30)
 def beacon():
     lastf, lasth = None, 0
     while True:
@@ -825,6 +870,7 @@ threading.Thread(target=SRV.serve_forever, daemon=True).start()
 threading.Thread(target=watchdog, daemon=True).start()
 threading.Thread(target=beacon, daemon=True).start()
 threading.Thread(target=applyloop, daemon=True).start()
+threading.Thread(target=cmdloop, daemon=True).start()
 notify('READY=1')
 while True:
     n = time.time()
