@@ -1,20 +1,28 @@
 #!/bin/bash
+S=/boot/firmware/retrotv-settings.txt
+if [ ! -s /etc/retrotv/tv-code ] && ! grep -qE '^TV_CODE=[A-Za-z2-9]{8}' "$S" 2>/dev/null; then
+  mkdir -p /etc/retrotv
+  C=$(tr -dc 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' < /dev/urandom | head -c 8)
+  [ ${#C} -eq 8 ] && echo "$C" > /etc/retrotv/tv-code
+fi
 F=/boot/firmware/retrotv-wifi.txt
 [ -f "$F" ] || exit 0
 get() { sed -n "s/^$1=//p" "$F" | head -1 | tr -d '\r'; }
-SSID=$(get SSID); PASS=$(get PASSWORD); CC=$(get COUNTRY)
+SSID=$(get SSID); PASS=$(get PASSWORD); CC=$(get COUNTRY); HID=$(get HIDDEN | tr 'A-Z' 'a-z')
+HX=no; [ "$HID" = yes ] && HX=yes
 CC=${CC:-US}
 raspi-config nonint do_wifi_country "$CC" >/dev/null 2>&1 || iw reg set "$CC" || true
 [ -z "$SSID" ] && exit 0
-H=$(printf '%s|%s|%s' "$SSID" "$PASS" "$CC" | sha256sum | cut -c1-16)
+H=$(printf '%s|%s|%s|%s' "$SSID" "$PASS" "$CC" "$HX" | sha256sum | cut -c1-16)
+[ "$HX" = no ] && H=$(printf '%s|%s|%s' "$SSID" "$PASS" "$CC" | sha256sum | cut -c1-16)
 [ "$(cat /var/lib/retrotv-wifi 2>/dev/null)" = "$H" ] && exit 0
 rfkill unblock wifi || true
 nmcli radio wifi on || true
 nmcli connection delete retrotv-wifi >/dev/null 2>&1 || true
 if [ -n "$PASS" ]; then
-  nmcli connection add type wifi ifname wlan0 con-name retrotv-wifi ssid "$SSID" wifi-sec.key-mgmt wpa-psk wifi-sec.psk "$PASS" connection.autoconnect yes
+  nmcli connection add type wifi ifname wlan0 con-name retrotv-wifi ssid "$SSID" wifi-sec.key-mgmt wpa-psk wifi-sec.psk "$PASS" 802-11-wireless.hidden "$HX" connection.autoconnect yes
 else
-  nmcli connection add type wifi ifname wlan0 con-name retrotv-wifi ssid "$SSID" connection.autoconnect yes
+  nmcli connection add type wifi ifname wlan0 con-name retrotv-wifi ssid "$SSID" 802-11-wireless.hidden "$HX" connection.autoconnect yes
 fi
 nmcli connection up retrotv-wifi || true
 echo "$H" > /var/lib/retrotv-wifi

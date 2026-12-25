@@ -5,3 +5,5 @@
 SSID=
 PASSWORD=
 COUNTRY=US
+# HIDDEN=yes only if your network does not show up in the Wi-Fi list.
+HIDDEN=no
