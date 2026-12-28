@@ -9,6 +9,7 @@ FILES = {
     'retrotv-wifi': ([('/usr/local/bin/retrotv-wifi', 0o755)], None),
     'retrotv-status': ([('/usr/local/bin/retrotv-status', 0o755)], 'retrotv-status.service'),
     'retrotv-update': ([('/usr/local/bin/retrotv-update', 0o755)], None),
+    'retrotv-persist': ([('/usr/local/bin/retrotv-persist', 0o755)], None),
     'retrotv-wait.html': ([('/usr/local/share/retrotv/wait.html', 0o644)], None),
     'chromium-policy.json': ([('/etc/chromium/policies/managed/retrotv.json', 0o644), ('/etc/chromium-browser/policies/managed/retrotv.json', 0o644)], None),
     'asound.conf': ([('/etc/asound.conf', 0o644)], None),
@@ -51,6 +52,19 @@ def put(path, data, mode):
         if not path.startswith('/boot/'): raise
     os.replace(tmp, path)
     return True
+def lowerdir():
+    try:
+        for ln in open('/proc/mounts'):
+            p = ln.split()
+            if len(p) > 3 and p[1] == '/' and p[2] == 'overlay':
+                for o in p[3].split(','):
+                    if o.startswith('lowerdir='): return o[9:].split(':')[0]
+    except Exception: pass
+    return ''
+def keep(paths):
+    if not paths or not lowerdir() or not os.path.exists('/usr/local/bin/retrotv-persist'): return
+    r = subprocess.run(['/usr/local/bin/retrotv-persist'] + list(paths), capture_output=True, text=True)
+    if r.returncode != 0: log('save to card failed ' + (r.stdout or r.stderr or '').strip()[:120])
 def main():
     if os.geteuid() != 0 or not os.path.exists(PUB): return
     try:
@@ -67,23 +81,30 @@ def main():
     if v < cur: return
     want = M.get('files') or {}
     changed, units, reload = [], set(), False
+    L = lowerdir()
+    kp = []
     for name, h in want.items():
         if name not in FILES or not isinstance(h, str) or len(h) != 64: continue
         dests, unit = FILES[name]
-        if all(os.path.exists(p) and sha(open(p, 'rb').read()) == h for p, _ in dests if os.path.isdir(os.path.dirname(p))): continue
+        if all(os.path.exists(p) and sha(open(p, 'rb').read()) == h for p, _ in dests if os.path.isdir(os.path.dirname(p))):
+            if L: kp += [p for p, _ in dests if not p.startswith('/boot/') and os.path.exists(p) and not (os.path.exists(L + p) and sha(open(L + p, 'rb').read()) == h)]
+            continue
         try: b = fetch(name)
         except Exception as e: log('fetch %s failed %s' % (name, str(e)[:80])); return
         if sha(b) != h: log('hash mismatch ' + name); return
         if v == cur: log('repaired ' + name)
-        for p, mode in dests: put(p, b, mode)
+        for p, mode in dests:
+            if put(p, b, mode) and not p.startswith('/boot/'): kp.append(p)
         changed.append(name)
         if unit == '-': reload = True
         elif unit: units.add(unit)
-    if v == cur and not changed: return
+    if v == cur and not changed:
+        keep(kp); return
     if reload: subprocess.run(['systemctl', 'daemon-reload'])
     for u in sorted(units): subprocess.run(['systemctl', 'restart', u])
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
     open(STATE, 'w').write(str(v))
     log('updated to %d: %s' % (v, ', '.join(changed) or 'nothing changed'))
+    keep(kp + [STATE, LOG])
 if __name__ == '__main__':
     main()

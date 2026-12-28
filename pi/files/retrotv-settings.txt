@@ -15,3 +15,6 @@ TIMEZONE=America/Chicago
 # AUDIO_DEVICE is only for troubleshooting. Leave it blank, or try retrotv_raw,
 # retrotv_hw or default if there is no sound.
 AUDIO_DEVICE=
+# READ_ONLY protects the card if the power is cut. The TV works the same and
+# still saves its settings and updates. Set it to no only to turn that off.
+READ_ONLY=yes

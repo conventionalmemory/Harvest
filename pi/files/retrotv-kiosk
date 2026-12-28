@@ -11,7 +11,9 @@ if [ -f "$B" ]; then
   O=$(sed -n 's/^OVERSCAN=//p' "$B" | tr -cd '0-9')
   [ -n "$O" ] && OS="$O"
 fi
-URL="https://retrotvpi.conventionalmemory.io/?tv=$CODE&os=$OS"
+CV=0
+for d in /sys/class/drm/card*-Composite-*; do [ "$(cat "$d/enabled" 2>/dev/null)" = enabled ] && CV=1; done
+URL="https://retrotvpi.conventionalmemory.io/?tv=$CODE&os=$OS&cv=$CV"
 for i in $(seq 1 8); do
   curl -fsS -o /dev/null --max-time 4 "https://retrotvpi.conventionalmemory.io/" && break
   sleep 1

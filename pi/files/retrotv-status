@@ -96,6 +96,9 @@ class H(BaseHTTPRequestHandler):
                 if d: PEV.append(time.strftime('%H:%M:%S ') + d)
             except Exception: pass
             self.send_response(204); self.hdr(); self.end_headers(); return
+        if pth == '/saved':
+            if not LSQ['due']: LSQ['due'] = time.time() + 90
+            self.send_response(204); self.hdr(); self.end_headers(); return
         if pth == '/beat':
             try: pagebeat(urllib.parse.parse_qs(self.path.split('?', 1)[1] if '?' in self.path else ''))
             except Exception: pass
@@ -156,6 +159,7 @@ def report():
         if time.time() - os.path.getmtime(CR) < 172800: o['crash'] = (rd(CR, '') or '').splitlines()[-120:]
     except Exception: pass
     o['pev'] = [x[:1500] for x in list(PEV)[-60:]]
+    o['ro'] = {'now': ovl(), 'conf': roconf(), 'want': rowant(), 'fail': rd(ROF, ''), 'mem': run('findmnt', '-no', 'SIZE,USED', '/media/root-rw', t=5)}
     try: o['sec'] = audit()
     except Exception as e: o['sec'] = {'err': str(e)[:160]}
     return o
@@ -247,7 +251,155 @@ def put(p, s):
     if (rd(p, '') or '') == s.strip(): return False
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, 'w') as f: f.write(s)
+    keep(p)
     return True
+def lowerdir():
+    try:
+        for ln in open('/proc/mounts'):
+            p = ln.split()
+            if len(p) > 3 and p[1] == '/' and p[2] == 'overlay':
+                for o in p[3].split(','):
+                    if o.startswith('lowerdir='): return o[9:].split(':')[0]
+    except Exception: pass
+    return ''
+def ovl(): return bool(lowerdir())
+def keep(*paths):
+    if not paths or not ovl() or not os.path.exists('/usr/local/bin/retrotv-persist'): return True
+    try:
+        r = subprocess.run(['/usr/local/bin/retrotv-persist'] + list(paths), capture_output=True, text=True, timeout=180)
+        if r.returncode != 0: wdlog('save to card failed ' + (r.stdout or r.stderr or '').strip()[:120])
+        return r.returncode == 0
+    except Exception as e:
+        wdlog('save to card failed ' + str(e)[:100]); return False
+CMDL = '/boot/firmware/cmdline.txt'
+ROF = '/var/lib/retrotv/rofail'
+RBF = '/run/retrotv/needs-reboot'
+RO = {}
+LSD = '/home/tv/.config/retrotv-chromium/Default/Local Storage'
+LSQ = {'due': 0, 'last': 0, 'mt': 0}
+def setting(k):
+    for f in ('/etc/retrotv/settings.txt', '/boot/firmware/retrotv-settings.txt'):
+        try:
+            for ln in open(f):
+                if ln.startswith(k + '='): return ln.split('=', 1)[1].strip()
+            return ''
+        except Exception: pass
+    return ''
+def rowant(): return (setting('READ_ONLY') or 'yes').lower() not in ('no', 'off', '0', 'false')
+def roconf(): return 'overlayroot=tmpfs' in (rd(CMDL, '') or '').split()
+def cmdl_set(on):
+    t = (rd(CMDL, '') or '').strip()
+    if not t or '\n' in t or 'root=' not in t: return False
+    if on == ('overlayroot=tmpfs' in t.split()): return False
+    q = [x for x in t.split() if not x.startswith('overlayroot=')]
+    if on: q = ['overlayroot=tmpfs'] + q
+    bak = CMDL + '.rtv-rw'
+    if on and not os.path.exists(bak):
+        with open(bak, 'w') as f: f.write(' '.join(q[1:]) + '\n'); f.flush(); os.fsync(f.fileno())
+    tmp = CMDL + '.new'
+    with open(tmp, 'w') as f: f.write(' '.join(q) + '\n'); f.flush(); os.fsync(f.fileno())
+    os.replace(tmp, CMDL)
+    subprocess.run(['sync'])
+    return True
+def initrd_ok():
+    cfg = rd('/boot/firmware/config.txt', '') or ''
+    if not re.search(r'^\s*auto_initramfs\s*=\s*1', cfg, re.M) and not re.search(r'^\s*initramfs\s', cfg, re.M): return False
+    fs = [os.path.join('/boot/firmware', x) for x in os.listdir('/boot/firmware') if x.startswith('initramfs')]
+    if not fs: return False
+    return all('overlayroot' in run('lsinitramfs', f, t=180) for f in fs)
+JV = '[Journal]\nStorage=volatile\nRuntimeMaxUse=48M\n'
+JP = '[Journal]\nStorage=persistent\nSystemMaxUse=64M\n'
+def ls_mtime():
+    m = 0
+    try:
+        for root, dirs, files in os.walk(LSD):
+            for n in files:
+                try: m = max(m, os.lstat(os.path.join(root, n)).st_mtime)
+                except Exception: pass
+    except Exception: pass
+    return m
+def ls_save(force=False):
+    if not ovl() or not os.path.isdir(LSD): return
+    m = ls_mtime()
+    if m <= LSQ['mt'] and not force: return
+    if keep(LSD): LSQ['mt'] = m; LSQ['last'] = time.time()
+def lsloop():
+    time.sleep(300)
+    LSQ['mt'] = ls_mtime()
+    while True:
+        try:
+            n = time.time()
+            if (LSQ['due'] and n >= LSQ['due']) or n - LSQ['last'] >= 1800:
+                LSQ['due'] = 0; ls_save()
+                if not LSQ['last']: LSQ['last'] = n
+        except Exception as e: wdlog('settings save error ' + str(e)[:100])
+        time.sleep(30)
+def roguard1():
+    up = float((rd('/proc/uptime', '0 0') or '0 0').split()[0])
+    now, want, conf = ovl(), rowant(), roconf()
+    if now:
+        if not want:
+            if cmdl_set(False): wdlog('read-only mode off from next restart')
+            if not roconf(): reboot('read-only mode turned off in settings')
+            return
+        if up > 1200 and not RO.get('ok'):
+            if PG['lb'] and time.time() - PG['lb'] < 300:
+                RO['ok'] = 1
+                if (rd(ROF, '0') or '0') != '0':
+                    open(ROF, 'w').write('0'); keep(ROF)
+            elif not NET['bad'] and up > 1800:
+                n = int(rd(ROF, '0') or 0) + 1
+                open(ROF, 'w').write(str(n)); keep(ROF); RO['ok'] = 1
+                wdlog('tv not healthy in read-only mode (%d)' % n)
+                if n >= 2:
+                    cmdl_set(False); wdlog('read-only mode off after repeated trouble')
+                    if not roconf(): reboot('read-only mode trouble')
+        return
+    if not want:
+        if conf and cmdl_set(False): wdlog('read-only mode off')
+        return
+    if conf or (rd(ROF, '0') or '0') not in ('0', ''): return
+    if not os.path.exists('/usr/local/bin/retrotv-persist'): return
+    if not (rd('/etc/retrotv/tv-code', '') or setting('TV_CODE')): return
+    if up < 1800 or maint_busy() or not PG['lb'] or time.time() - PG['lb'] > 300: return
+    if shutil.disk_usage('/').free < 600 * 1048576: return
+    if not inst('overlayroot'):
+        if time.time() - RO.get('tried', 0) < 21600: return
+        RO['tried'] = time.time()
+        rc, out = mrun(['apt-get', 'install', '-y', '-q', '--no-install-recommends', 'overlayroot'], 1800)
+        wdlog('read-only support installed rc=%d %s' % (rc, '' if rc == 0 else last(out)))
+        if rc != 0: return
+    if not initrd_ok():
+        if time.time() - RO.get('ir', 0) < 21600: return
+        RO['ir'] = time.time()
+        rc, out = mrun(['update-initramfs', '-u', '-k', 'all'], 1800)
+        if not initrd_ok():
+            wdlog('read-only mode not ready rc=%d %s' % (rc, last(out))); return
+    if put('/etc/systemd/journald.conf.d/retrotv.conf', JV):
+        sh('systemctl', 'restart', 'systemd-journald', t=60)
+        shutil.rmtree('/var/log/journal', ignore_errors=True)
+    subprocess.run(['sync'])
+    if cmdl_set(True): wdlog('read-only mode on from next restart')
+def roguard():
+    time.sleep(420)
+    while True:
+        try: roguard1()
+        except Exception as e: wdlog('read-only guard error ' + str(e)[:120])
+        time.sleep(300)
+def tvtemp():
+    try:
+        st = status()
+        c = code()
+        if not re.match(r'^[A-Z2-9]{8}$', c or ''): return
+        b = json.dumps({'p_code': c, 'p_temp': st.get('temp'), 'p_thr': st.get('thr'), 'p_ro': 1 if ovl() else 2 if roconf() else 0}).encode()
+        urllib.request.urlopen(urllib.request.Request(RB + '/rest/v1/rpc/tv_temp', data=b, headers={'apikey': RK, 'Content-Type': 'application/json'}), timeout=15).read()
+    except Exception: pass
+KQ = {'n': -1, 'kick': 0}
+def kwatch():
+    if not ovl(): return
+    n = len([x for x in run('journalctl', '-k', '-b', '--no-pager', '-o', 'cat', '-n', '3000', t=20).splitlines() if re.search(GPUX, x)])
+    if KQ['n'] >= 0 and n > KQ['n']: KQ['kick'] = 1
+    KQ['n'] = n
 def setup():
     try:
         cf = '/boot/firmware/config.txt'
@@ -259,7 +411,7 @@ def setup():
     except Exception: pass
     try:
         if os.path.isdir('/etc/cloud') and not os.path.exists('/etc/cloud/cloud-init.disabled'):
-            open('/etc/cloud/cloud-init.disabled', 'w').write('retrotv\n'); wdlog('cloud-init off from next restart')
+            open('/etc/cloud/cloud-init.disabled', 'w').write('retrotv\n'); keep('/etc/cloud/cloud-init.disabled'); wdlog('cloud-init off from next restart')
     except Exception: pass
     try:
         cl = '/boot/firmware/cmdline.txt'
@@ -281,7 +433,7 @@ def setup():
     except Exception: pass
     sh('iw', 'dev', 'wlan0', 'set', 'power_save', 'off', t=5)
     try:
-        if put('/etc/systemd/journald.conf.d/retrotv.conf', '[Journal]\nStorage=persistent\nSystemMaxUse=64M\n'):
+        if put('/etc/systemd/journald.conf.d/retrotv.conf', JV if (ovl() or roconf()) else JP) and not (ovl() or roconf()):
             os.makedirs('/var/log/journal', exist_ok=True)
             sh('systemd-tmpfiles', '--create', '--prefix', '/var/log/journal')
             sh('systemctl', 'restart', 'systemd-journald')
@@ -321,6 +473,9 @@ def reboot(why):
     open(WD, 'w').write(json.dumps(st))
     wdlog('reboot: ' + why); hlog('reboot: ' + why)
     crashdump(why)
+    try: ls_save(True)
+    except Exception: pass
+    keep(WD, WDL, HL, CR)
     sh('systemd-run', '--quiet', '--unit=retrotv-forcereboot', '--on-active=150', '--timer-property=DefaultDependencies=no', '-p', 'DefaultDependencies=no', '/bin/sh', '-c', 'sync; echo 1 > /proc/sys/kernel/sysrq; echo b > /proc/sysrq-trigger', t=20)
     subprocess.run(['sync']); subprocess.run(['systemctl', 'reboot'])
     return True
@@ -333,6 +488,7 @@ def restart_tv(why):
     rs.append(now); st['rs'] = rs
     os.makedirs(os.path.dirname(WD), exist_ok=True)
     open(WD, 'w').write(json.dumps(st))
+    keep(WD)
     PG.update({'seen': 0, 'lb': 0, 'lp': 0, 'p': None, 's': '', 'since': now, 'f': None, 'lf': 0, 'hasf': 0, 'lv': 0})
     if len(rs) >= 3 and reboot('after %d page restarts: %s' % (len(rs), why)): return
     wdlog('restart tv: ' + why); hlog('restart tv: ' + why)
@@ -379,7 +535,7 @@ def watchdog():
             up = float((rd('/proc/uptime', '0 0') or '0 0').split()[0])
             if up < 420: continue
             lt = time.localtime()
-            if lt.tm_hour == 4 and 45 <= lt.tm_min < 58 and up > 21600 and reboot('nightly refresh'): continue
+            if lt.tm_hour == 4 and 45 <= lt.tm_min < 58 and (up > 21600 or (up > 1800 and (os.path.exists(RBF) or (roconf() and not ovl())))) and reboot('nightly refresh'): continue
             if (lt.tm_hour == 3 and lt.tm_min >= 15 or lt.tm_hour == 4 and lt.tm_min < 40) and rd(MTD, '') != time.strftime('%Y-%m-%d'): maint_start()
             if not sw:
                 pc = run('pgrep', '-af', 'chromium')
@@ -394,6 +550,9 @@ def watchdog():
             if now - last_h >= 300:
                 last_h = now
                 q = PG['q']
+                tvtemp()
+                try: kwatch()
+                except Exception: pass
                 hlog('net=%d mem=%d beat=%s frame=%s move=%s m=%s on=%s temp=%s' % (0 if NET['bad'] else 1, mv, round(now - PG['lb']) if PG['lb'] else '-', round(now - PG['lf']) if PG['hasf'] and PG['lf'] else '-', round(now - PG['lp']) if PG['lp'] else '-', q.get('m', ''), q.get('on', ''), status().get('temp')))
             try: f = int(rdtv('/tmp/retrotv-fails', '0') or 0)
             except Exception: f = 0
@@ -480,9 +639,16 @@ def cmdloop():
                         PG.update({'seen': 0, 'lb': 0, 'lp': 0, 'p': None, 's': '', 'since': now, 'f': None, 'lf': 0, 'hasf': 0, 'lv': 0})
                         sh('systemctl', 'restart', 'retrotv.service', t=60)
                     elif a == 'reboot': reboot('remote request')
+                    elif a == 'rw':
+                        os.makedirs(os.path.dirname(ROF), exist_ok=True); open(ROF, 'w').write('9'); keep(ROF)
+                        if cmdl_set(False) or ovl(): reboot('read-only mode off by remote request')
+                    elif a == 'ro':
+                        os.makedirs(os.path.dirname(ROF), exist_ok=True); open(ROF, 'w').write('0'); keep(ROF)
+                        RO.pop('tried', None); RO.pop('ir', None)
                 if rows:
                     os.makedirs(os.path.dirname(CMDS), exist_ok=True)
                     open(CMDS, 'w').write(json.dumps(st))
+                    keep(CMDS)
         except Exception: pass
         time.sleep(30)
 def beacon():
@@ -491,7 +657,9 @@ def beacon():
         HB['b'] = time.time()
         up = float((rd('/proc/uptime', '0 0') or '0 0').split()[0])
         f = rdtv('/tmp/retrotv-fails', '')
-        if up < 600 or f != lastf or time.time() - lasth >= 1800:
+        kk = KQ['kick'] and time.time() - lasth >= 600
+        if up < 600 or f != lastf or time.time() - lasth >= 1800 or kk:
+            KQ['kick'] = 0
             try: v = report()
             except Exception as e: v = {'err': 'report failed ' + str(e)[:120]}
             HB['b'] = time.time()
@@ -655,6 +823,7 @@ def firewall(H):
     os.replace(tmp, '/etc/nftables.conf')
     os.chmod('/etc/nftables.conf', 0o644)
     sh('systemctl', 'enable', 'nftables.service', t=60)
+    keep('/etc/nftables.conf', '/etc/systemd/system/sysinit.target.wants/nftables.service')
     H['fwh'] = want; hsave()
     wdlog('firewall on')
     return 'on'
@@ -825,40 +994,92 @@ def mrun(a, t):
         r = subprocess.run(a, capture_output=True, text=True, timeout=t, env=dict(os.environ, DEBIAN_FRONTEND='noninteractive', NEEDRESTART_MODE='l', APT_LISTCHANGES_FRONTEND='none'))
         return r.returncode, (r.stdout or '') + (r.stderr or '')
     except Exception as e: return -1, str(e)
-def inst(p): return 'install ok installed' in run('dpkg-query', '-W', '-f=${Status}', p, t=20)
+def inst(p, pre=()): return 'install ok installed' in run(*(list(pre) + ['dpkg-query', '-W', '-f=${Status}', p]), t=20)
+def chroot_on(L):
+    if subprocess.run(['mount', '-o', 'remount,rw', L], capture_output=True).returncode != 0: return False
+    for d in ('proc', 'sys', 'dev', 'dev/pts', 'run'):
+        subprocess.run(['mount', '--bind', '/' + d, L + '/' + d], capture_output=True)
+    try:
+        with open(L + '/usr/sbin/policy-rc.d', 'w') as f: f.write('#!/bin/sh\nexit 101\n')
+        os.chmod(L + '/usr/sbin/policy-rc.d', 0o755)
+    except Exception: pass
+    return True
+def chroot_off(L):
+    try: os.remove(L + '/usr/sbin/policy-rc.d')
+    except Exception: pass
+    for d in ('run', 'dev/pts', 'dev', 'sys', 'proc'):
+        subprocess.run(['umount', '-l', L + '/' + d], capture_output=True)
+    subprocess.run(['sync'])
+    for i in range(10):
+        if subprocess.run(['mount', '-o', 'remount,ro', L], capture_output=True).returncode == 0: return True
+        time.sleep(3)
+    mlog('card left writable after updates')
+    return False
 def last(out): return (out.strip().splitlines() or [''])[-1].strip()[:160]
 def maint_run():
     mlog('start')
+    L = lowerdir()
+    lk = None
+    if L:
+        import fcntl
+        os.makedirs('/run/retrotv', exist_ok=True)
+        lk = open('/run/retrotv/persist.lock', 'w'); fcntl.flock(lk, fcntl.LOCK_EX)
+        if not chroot_on(L): mlog('skip: could not open the card for updates'); lk.close(); return
+    P = ['chroot', L] if L else []
+    def cput(path, c):
+        if not L: put(path, c); return
+        q = L + path
+        if (rd(q, '') or '') == c.strip(): return
+        os.makedirs(os.path.dirname(q), exist_ok=True)
+        with open(q, 'w') as f: f.write(c)
     try:
-        free = shutil.disk_usage('/').free // 1048576
+        free = shutil.disk_usage(L or '/').free // 1048576
         if free < 700: mlog('skip: only %d MB free' % free); return
-        mrun(['dpkg', '--configure', '-a'], 900)
-        rc, out = mrun(['apt-get', 'update', '-q'], 900)
+        ds = (L or '') + '/var/lib/dpkg/status'
+        h0 = hashlib.sha256(open(ds, 'rb').read()).hexdigest() if os.path.exists(ds) else ''
+        mrun(P + ['dpkg', '--configure', '-a'], 900)
+        rc, out = mrun(P + ['apt-get', 'update', '-q'], 900)
         mlog('package lists rc=%d' % rc)
         if rc != 0: mlog(last(out)); return
         DO = ['-y', '-q', '--no-install-recommends', '-o', 'Dpkg::Options::=--force-confdef', '-o', 'Dpkg::Options::=--force-confold']
-        need = [p for p in ('nftables', 'unattended-upgrades') if not inst(p)]
+        need = [p for p in ('nftables', 'unattended-upgrades') if not inst(p, P)]
         if need:
-            rc, out = mrun(['apt-get', 'install'] + DO + need, 1800)
+            rc, out = mrun(P + ['apt-get', 'install'] + DO + need, 1800)
             mlog('installed %s rc=%d %s' % (' '.join(need), rc, '' if rc == 0 else last(out)))
-        put('/etc/apt/apt.conf.d/20auto-upgrades', 'APT::Periodic::Update-Package-Lists "0";\nAPT::Periodic::Unattended-Upgrade "0";\n')
-        put('/etc/apt/apt.conf.d/99retrotv-upgrades', UUC)
-        if inst('unattended-upgrades'):
-            rc, out = mrun(['unattended-upgrade', '-v'], 3000)
+        cput('/etc/apt/apt.conf.d/20auto-upgrades', 'APT::Periodic::Update-Package-Lists "0";\nAPT::Periodic::Unattended-Upgrade "0";\n')
+        cput('/etc/apt/apt.conf.d/99retrotv-upgrades', UUC)
+        if inst('unattended-upgrades', P):
+            rc, out = mrun(P + ['unattended-upgrade', '-v'], 3000)
             ln = [x.strip() for x in out.splitlines() if re.search(r'(?i)packages that will be upgraded|all upgrades installed|no packages found|error|failed', x)]
             mlog('security updates rc=%d %s' % (rc, ' | '.join(x[:120] for x in ln[-3:])))
-        cv = run('chromium', '--version', t=30)
-        bp = [p for p in BROWSER if inst(p)]
+        cv = run(*(P + ['chromium', '--version']), t=30)
+        bp = [p for p in BROWSER if inst(p, P)]
         if bp:
-            rc, out = mrun(['apt-get', 'install', '--only-upgrade'] + DO + bp, 2400)
-            cv2 = run('chromium', '--version', t=30)
+            rc, out = mrun(P + ['apt-get', 'install', '--only-upgrade'] + DO + bp, 2400)
+            cv2 = run(*(P + ['chromium', '--version']), t=30)
             mlog('browser rc=%d %s' % (rc, cv2[:60]))
-            if cv2 and cv and cv2 != cv:
+            if cv2 and cv and cv2 != cv and not L:
                 mlog('browser updated, restarting tv')
                 subprocess.run(['systemctl', 'restart', 'retrotv.service'])
-        rc, out = mrun(['apt-get', '-s', '-q', 'upgrade'], 600)
+        rc, out = mrun(P + ['apt-get', '-s', '-q', 'upgrade'], 600)
         mlog('updates still waiting: %d' % len([x for x in out.splitlines() if x.startswith('Inst ')]))
+        if L:
+            mrun(P + ['apt-get', 'clean'], 300)
+            ck = L + '/var/lib/systemd/timesync/clock'
+            try:
+                os.makedirs(os.path.dirname(ck), exist_ok=True)
+                open(ck, 'a').close(); os.utime(ck, None)
+            except Exception: pass
+            h1 = hashlib.sha256(open(ds, 'rb').read()).hexdigest() if os.path.exists(ds) else ''
+            if h1 != h0:
+                os.makedirs(os.path.dirname(RBF), exist_ok=True); open(RBF, 'w').write('1')
+                mlog('updates saved to the card, restart planned for 4:45')
     except Exception as e: mlog('error ' + str(e)[:160])
+    finally:
+        if L:
+            chroot_off(L)
+            try: lk.close()
+            except Exception: pass
     mlog('done')
 if len(sys.argv) > 1 and sys.argv[1] == '--maint':
     maint_run(); sys.exit(0)
@@ -873,6 +1094,8 @@ threading.Thread(target=watchdog, daemon=True).start()
 threading.Thread(target=beacon, daemon=True).start()
 threading.Thread(target=applyloop, daemon=True).start()
 threading.Thread(target=cmdloop, daemon=True).start()
+threading.Thread(target=roguard, daemon=True).start()
+threading.Thread(target=lsloop, daemon=True).start()
 notify('READY=1')
 while True:
     n = time.time()

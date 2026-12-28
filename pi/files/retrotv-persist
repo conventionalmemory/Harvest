@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+import fcntl, os, shutil, stat, subprocess, sys, time
+def lower():
+    t = os.environ.get('RTV_LOWER')
+    if t: return t
+    try:
+        for ln in open('/proc/mounts'):
+            p = ln.split()
+            if len(p) > 3 and p[1] == '/' and p[2] == 'overlay':
+                for o in p[3].split(','):
+                    if o.startswith('lowerdir='): return o[9:].split(':')[0]
+    except Exception: pass
+    return ''
+def mnt(L, mode):
+    if os.environ.get('RTV_NOMOUNT'): return True
+    for i in range(6):
+        if subprocess.run(['mount', '-o', 'remount,' + mode, L], capture_output=True).returncode == 0: return True
+        time.sleep(1)
+    return False
+def owner(src, dst):
+    st = os.lstat(src)
+    try: os.lchown(dst, st.st_uid, st.st_gid)
+    except OSError: pass
+def copyfile(src, dst):
+    d = os.path.dirname(dst)
+    os.makedirs(d, exist_ok=True)
+    tmp = os.path.join(d, '.rtvp-' + os.path.basename(dst))
+    if os.path.lexists(tmp): os.remove(tmp)
+    if os.path.islink(src):
+        os.symlink(os.readlink(src), tmp)
+    else:
+        with open(src, 'rb') as a, open(tmp, 'wb') as b:
+            shutil.copyfileobj(a, b); b.flush(); os.fsync(b.fileno())
+        os.chmod(tmp, stat.S_IMODE(os.lstat(src).st_mode))
+    owner(src, tmp)
+    os.replace(tmp, dst)
+def copydir(src, dst):
+    tmp, old = dst + '.rtvp-new', dst + '.rtvp-old'
+    for x in (tmp, old):
+        if os.path.lexists(x): shutil.rmtree(x, ignore_errors=True)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copytree(src, tmp, symlinks=True)
+    for root, dirs, files in os.walk(src):
+        r = os.path.relpath(root, src)
+        for n in [''] + dirs + files:
+            s = os.path.normpath(os.path.join(root, n)); t = os.path.normpath(os.path.join(tmp, r, n))
+            if os.path.lexists(t): owner(s, t)
+    with open(os.path.join(tmp, '.rtvp'), 'w') as f: f.flush(); os.fsync(f.fileno())
+    os.remove(os.path.join(tmp, '.rtvp'))
+    if os.path.lexists(dst): os.rename(dst, old)
+    os.rename(tmp, dst)
+    shutil.rmtree(old, ignore_errors=True)
+def main(paths):
+    L = lower()
+    if not L: return 0
+    os.makedirs('/run/retrotv', exist_ok=True)
+    with open('/run/retrotv/persist.lock', 'w') as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        if not mnt(L, 'rw'): print('could not open the card for writing'); return 2
+        rc = 0
+        try:
+            for p in paths:
+                if not p.startswith('/') or '..' in p.split('/') or p.startswith(('/proc', '/sys', '/dev', '/run', '/tmp', '/media')): continue
+                p = os.path.normpath(p)
+                dst = os.path.normpath(L + p)
+                try:
+                    if os.path.isdir(p) and not os.path.islink(p): copydir(p, dst)
+                    elif os.path.lexists(p): copyfile(p, dst)
+                    elif os.path.lexists(dst):
+                        if os.path.isdir(dst) and not os.path.islink(dst): shutil.rmtree(dst)
+                        else: os.remove(dst)
+                except Exception as e:
+                    rc = 1; print('%s: %s' % (p, str(e)[:120]))
+            os.sync()
+        finally:
+            if not mnt(L, 'ro'): print('card left writable'); rc = rc or 3
+        return rc
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

@@ -21,8 +21,14 @@ RETRO TV FOR RASPBERRY PI
 
 The picture is set up for an NTSC TV (720x480, 60Hz). If the edges of the picture
 are cut off, set OVERSCAN in retrotv-settings.txt, or use PICTURE SIZE in
-the TV menu or SIZE on the phone remote. The page reloads
+the TV menu or SIZE on the phone remote. SCREEN SETUP in the TV menu shows a
+test frame so you can set the width, height and position exactly. The page reloads
 itself every morning at 5:45 to pick up updates.
+
+POWER: the card runs read-only, so pulling the plug cannot damage it. Your
+settings, updates and security fixes are still saved. To turn this off, set
+READ_ONLY=no in retrotv-settings.txt. If the TV ever will not start after a
+change, delete overlayroot=tmpfs from the start of cmdline.txt on this card.
 
 AUDIO: the Pi sends full-level, evened-out sound, so keep the TV volume
 low to medium. If you still hear a steady hum with nothing playing, it is

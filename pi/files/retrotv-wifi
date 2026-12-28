@@ -4,6 +4,7 @@ if [ ! -s /etc/retrotv/tv-code ] && ! grep -qE '^TV_CODE=[A-Za-z2-9]{8}' "$S" 2>
   mkdir -p /etc/retrotv
   C=$(tr -dc 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' < /dev/urandom | head -c 8)
   [ ${#C} -eq 8 ] && echo "$C" > /etc/retrotv/tv-code
+  [ -x /usr/local/bin/retrotv-persist ] && /usr/local/bin/retrotv-persist /etc/retrotv/tv-code >/dev/null 2>&1
 fi
 F=/boot/firmware/retrotv-wifi.txt
 [ -f "$F" ] || exit 0
@@ -26,3 +27,5 @@ else
 fi
 nmcli connection up retrotv-wifi || true
 echo "$H" > /var/lib/retrotv-wifi
+[ -x /usr/local/bin/retrotv-persist ] && /usr/local/bin/retrotv-persist /etc/NetworkManager/system-connections /var/lib/retrotv-wifi >/dev/null 2>&1
+exit 0
